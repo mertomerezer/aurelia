@@ -1,5 +1,5 @@
 
-package auth;
+package service;
 
 import model.User;
 import structures.UserLinkedList;
