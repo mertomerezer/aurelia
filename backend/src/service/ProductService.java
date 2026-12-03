@@ -1,0 +1,147 @@
+package service;
+
+import model.Product;
+import model.ProductCategory;
+import persistence.ProductFileManager;
+import structures.ProductLinkedList;
+import structures.ProductNode;
+
+public class ProductService {
+
+    private ProductLinkedList productList;
+    private ProductFileManager fileManager;
+
+    public ProductService() {
+        productList = new ProductLinkedList();
+        fileManager = new ProductFileManager();
+    }
+
+
+    public Product[] getAllProducts() {
+        return convertListToArray(productList);
+    }
+
+
+    public Product[] getProductsByCategory(ProductCategory targetCategory) {
+        ProductLinkedList filteredList = productList.filterProductsCategory(targetCategory);
+        return convertListToArray(filteredList);
+    }
+
+
+    public Product findProductById(int targetId) {
+        ProductNode temp = productList.getHead();
+
+        while (temp != null) {
+            if (temp.getProduct().getId() == targetId) {
+                return temp.getProduct();
+            }
+
+            temp = temp.getNext();
+        }
+
+        return null;
+    }
+
+    public boolean addProduct(int id, String name, ProductCategory category,
+                              double price, boolean isAvailable) {
+
+        validateProduct(id, name, category, price);
+
+        if (findProductById(id) != null) {
+            return false;
+        }
+
+        Product newProduct = new Product(id, name.trim(), category, price, isAvailable);
+        productList.addProduct(newProduct);
+
+        return true;
+    }
+
+    public boolean updateProduct(int targetId, String newName, ProductCategory newCategory,
+                                 double newPrice, boolean newAvailable) {
+
+        validateProduct(targetId, newName, newCategory, newPrice);
+
+        if (findProductById(targetId) == null) {
+            return false;
+        }
+
+        productList.updateProduct(targetId, newName.trim(), newCategory, newPrice, newAvailable);
+
+        return true;
+    }
+
+    public boolean removeProduct(int targetId) {
+        validateId(targetId);
+
+        if (findProductById(targetId) == null) {
+            return false;
+        }
+
+        productList.removeProduct(targetId);
+
+        return true;
+    }
+
+
+    public void loadFromFile(String filePath) {
+        productList = fileManager.loadProducts(filePath);
+    }
+
+    public void saveToFile(String filePath) {
+        fileManager.saveProducts(productList, filePath);
+    }
+
+
+
+    private void validateId(int id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("Ürün numarası 0'dan büyük olmalı.");
+        }
+    }
+
+    private void validateProduct(int id, String name, ProductCategory category, double price) {
+        validateId(id);
+
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Ürün adı boş olamaz.");
+        }
+
+
+        if (name.contains(",")) {
+            throw new IllegalArgumentException("Ürün adında virgül olamaz.");
+        }
+
+        if (category == null) {
+            throw new IllegalArgumentException("Ürün kategorisi seçilmeli.");
+        }
+
+        if (price <= 0) {
+            throw new IllegalArgumentException("Ürün fiyatı 0'dan büyük olmalı.");
+        }
+    }
+
+
+    private Product[] convertListToArray(ProductLinkedList list) {
+        int count = 0;
+        ProductNode temp = list.getHead();
+
+        while (temp != null) {
+            count++;
+            temp = temp.getNext();
+        }
+
+        Product[] productArray = new Product[count];
+
+        temp = list.getHead();
+        int index = 0;
+
+        while (temp != null) {
+            productArray[index] = temp.getProduct();
+            index++;
+            temp = temp.getNext();
+        }
+
+        return productArray;
+    }
+}
