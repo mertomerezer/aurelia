@@ -1,4 +1,3 @@
-
 package service;
 
 import model.User;
@@ -6,54 +5,71 @@ import structures.UserLinkedList;
 
 public class AuthService {
     private final UserLinkedList users;
-    private User currentUsers;
+    private User currentUser;
 
-    public AuthService(UserLinkedList users){
-        if (users == null){
-            throw new IllegalArgumentException("Kullanıcı listesi boş olamaz.");
+    public AuthService(UserLinkedList users) {
+        if (users == null) {
+            throw new IllegalArgumentException("Kullanıcı listesi null olamaz.");
         }
+
         this.users = users;
     }
 
-    public boolean addUser(User user){
+    public boolean addUser(User user) {
         if (user == null
                 || isBlank(user.getUsername())
+                || isBlank(user.getDisplayName())
                 || isBlank(user.getPassword())
-                || user.getRole() == null ){
+                || user.getRole() == null) {
             return false;
         }
+
+        user.setUsername(user.getUsername().trim());
+        user.setDisplayName(user.getDisplayName().trim());
 
         return users.addUser(user);
     }
-    public boolean login(String username, String password){
 
-        if (isBlank(username) || isBlank(password)){
-            return false;
+    public AuthResult login(String username, String password) {
+        currentUser = null;
+
+        if (isBlank(username) || isBlank(password)) {
+            return AuthResult.EMPTY_CREDENTIALS;
         }
+
         User user = users.findByUsername(username.trim());
-        if (user == null || !password.equals(user.getPassword())){
-            return false;
+
+        if (user == null) {
+            return AuthResult.USER_NOT_FOUND;
         }
-        currentUsers = user;
-        return true;
-    }
-    public void logout(){
-        currentUsers = null;
+
+        if (!password.equals(user.getPassword())) {
+            return AuthResult.WRONG_PASSWORD;
+        }
+
+        currentUser = user;
+        return AuthResult.SUCCESS;
     }
 
-    public User getCurrentUsers(){
-        return currentUsers;
+    public void logout() {
+        currentUser = null;
     }
 
-    public String getCurrentUSerDisplayName(){
-        return currentUsers == null ? null : currentUsers.getDisplayName();
+    public User getCurrentUser() {
+        return currentUser;
     }
 
-    public String getCurrentUserRoleName(){
-        return currentUsers == null || currentUsers.getRole() == null ? null : currentUsers.getRole().name();
+    public String getCurrentUserDisplayName() {
+        return currentUser == null ? null : currentUser.getDisplayName();
     }
 
-    private boolean isBlank(String value){
+    public String getCurrentUserRoleName() {
+        return currentUser == null || currentUser.getRole() == null
+                ? null
+                : currentUser.getRole().name();
+    }
+
+    private boolean isBlank(String value) {
         return value == null || value.trim().isEmpty();
     }
 }
