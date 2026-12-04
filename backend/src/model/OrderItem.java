@@ -7,10 +7,41 @@ public class OrderItem {
     private double unitPrice;
 
     public OrderItem(int productId, String productName, int quantity, double unitPrice) {
+
+        if (productId <= 0
+                || isBlankName(productName)
+                || quantity <= 0
+                || unitPrice < 0) {
+            throw new IllegalArgumentException("Ürün bilgileri geçersiz.");
+
+        }
+
+        this.quantity = quantity;
         this.productId = productId;
         this.productName = productName;
-        this.quantity = quantity;
         this.unitPrice = unitPrice;
+    }
+
+    private boolean isBlankName(String name) {
+        if (name == null) {
+            return true;
+        }
+
+        int index = 0;
+        while (index < name.length()) {
+            char character = name.charAt(index);
+
+            if (character != ' '
+                    && character != '\t'
+                    && character != '\n'
+                    && character != '\r') {
+                return false;
+            }
+
+            index++;
+        }
+
+        return true;
     }
 
     public int getProductId() {
@@ -30,6 +61,10 @@ public class OrderItem {
     }
 
     public void setQuantity(int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Miktar sıfırdan büyük olmalı.");
+        }
+
         this.quantity = quantity;
     }
 
