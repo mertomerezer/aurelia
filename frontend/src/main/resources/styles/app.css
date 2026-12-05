@@ -1,0 +1,382 @@
+.login-page {
+    -fx-alignment: center;
+    -fx-padding: 36px;
+    -fx-background-color: transparent;
+    -fx-font-family: "Segoe UI", sans-serif;
+}
+
+.login-card {
+    -fx-max-width: 680px;
+    -fx-padding: 36px 42px;
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 18px;
+    -fx-border-color: #e8dfd2;
+    -fx-border-radius: 18px;
+    -fx-effect: dropshadow(gaussian, rgba(47, 36, 28, 0.12), 24, 0.12, 0, 8);
+}
+
+.role-admin-selected .login-card {
+    -fx-border-color: #c7aa8b;
+}
+
+.role-waiter-selected .login-card {
+    -fx-border-color: #9bb89b;
+}
+
+.role-barista-selected .login-card {
+    -fx-border-color: #d4c6dc;
+}
+
+.brand-name {
+    -fx-font-family: "Georgia";
+    -fx-text-fill: #a35d3a;
+    -fx-font-size: 48px;
+    -fx-font-weight: bold;
+}
+
+.brand-lockup {
+    -fx-padding: 16px 0 0 0;
+}
+
+.role-admin-selected .brand-name,
+.role-admin-selected .brand-subtitle {
+    -fx-text-fill: #a35d3a;
+}
+
+.role-waiter-selected .brand-name,
+.role-waiter-selected .brand-subtitle {
+    -fx-text-fill: #64806c;
+}
+
+.role-barista-selected .brand-name,
+.role-barista-selected .brand-subtitle {
+    -fx-text-fill: #ad829f;
+}
+
+.brand-subtitle {
+    -fx-font-family: "Georgia";
+    -fx-text-fill: #a35d3a;
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+
+.screen-title {
+    -fx-font-family: "Georgia";
+    -fx-text-fill: #30251f;
+    -fx-font-size: 30px;
+    -fx-padding: 24px 0 50px 0;
+    -fx-font-weight: bold;
+}
+
+
+
+.field-label {
+    -fx-font-family: "Segoe UI";
+    -fx-text-fill: #493a31;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.role-options {
+    -fx-padding: 0 0 8px 0;
+}
+
+.role-option {
+    -fx-background-color: #f4efe7;
+    -fx-background-radius: 10px;
+    -fx-border-color: #d9cec0;
+    -fx-border-radius: 10px;
+    -fx-text-fill: #493a31;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.role-option:hover {
+    -fx-background-color: #eee3d6;
+    -fx-border-color: #b89a7c;
+}
+
+.role-admin {
+    -fx-background-color: #eee2d4;
+    -fx-border-color: #c7aa8b;
+    -fx-text-fill: #684c37;
+}
+
+.role-admin:hover {
+    -fx-background-color: #e5d6c7;
+    -fx-border-color: #a35d3a;
+}
+
+.role-waiter {
+    -fx-background-color: #e1ecdf;
+    -fx-border-color: #a9c6a4;
+    -fx-text-fill: #3f6144;
+}
+
+.role-waiter:hover {
+    -fx-background-color: #d4e6d0;
+    -fx-border-color: #64806c;
+}
+
+.role-barista {
+    -fx-background-color: #f1e8f2;
+    -fx-border-color: #d4c6dc;
+    -fx-text-fill: #5b4963;
+}
+
+.role-barista:hover {
+    -fx-background-color: #e8ddec;
+    -fx-border-color: #b89ac8;
+}
+
+.role-option:selected {
+    -fx-background-color: #e5d6c7;
+    -fx-border-color: #a35d3a;
+    -fx-border-width: 2px;
+    -fx-text-fill: #684c37;
+}
+
+.role-admin:selected {
+    -fx-background-color: #e5d6c7;
+    -fx-border-color: #a35d3a;
+    -fx-text-fill: #684c37;
+}
+
+.role-waiter:selected {
+    -fx-background-color: #d4e6d0;
+    -fx-border-color: #64806c;
+    -fx-text-fill: #3f6144;
+}
+
+.role-barista:selected {
+    -fx-background-color: #e8ddec;
+    -fx-border-color: #b89ac8;
+    -fx-text-fill: #5b4963;
+}
+
+.login-message {
+    -fx-text-fill: #796d63;
+    -fx-font-size: 12px;
+}
+
+.input-field {
+    -fx-font-family: "Segoe UI";
+    -fx-pref-height: 44px;
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 8px;
+    -fx-border-color: #d9cec0;
+    -fx-border-radius: 8px;
+    -fx-padding: 0 12px;
+    -fx-font-size: 14px;
+}
+
+.input-field:focused {
+    -fx-border-color: #64806c;
+    -fx-border-width: 1.5px;
+}
+
+.role-admin-selected .input-field {
+    -fx-border-color: #c7aa8b;
+}
+
+.role-admin-selected .input-field:focused {
+    -fx-border-color: #a35d3a;
+}
+
+.role-waiter-selected .input-field {
+    -fx-border-color: #a9c6a4;
+}
+
+.role-waiter-selected .input-field:focused {
+    -fx-border-color: #64806c;
+}
+
+.role-barista-selected .input-field {
+    -fx-border-color: #d4c6dc;
+}
+
+.role-barista-selected .input-field:focused {
+    -fx-border-color: #a98bb8;
+}
+
+.password-input {
+    -fx-alignment: center;
+}
+
+.password-eye-container {
+    -fx-padding: 6px 12px 6px 6px;
+    -fx-max-width: 40px;
+    -fx-max-height: 40px;
+}
+
+.password-toggle {
+    -fx-background-color: transparent;
+    -fx-padding: 6px;
+    -fx-cursor: hand;
+}
+
+.password-eye-icon {
+    -fx-fill: #796d63;
+    -fx-scale-x: 0.8;
+    -fx-scale-y: 0.8;
+}
+
+.password-toggle:hover .password-eye-icon {
+    -fx-fill: #a35d3a;
+}
+
+.primary-button {
+    -fx-font-family: "Segoe UI";
+    -fx-pref-height: 46px;
+    -fx-background-color: #a35d3a;
+    -fx-background-radius: 8px;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.primary-button:hover {
+    -fx-background-color: #874a2f;
+}
+
+.primary-button.admin-login-button {
+    -fx-background-color: #a35d3a;
+}
+
+.primary-button.admin-login-button:hover {
+    -fx-background-color: #874a2f;
+}
+
+.primary-button.waiter-login-button {
+    -fx-background-color: #64806c;
+}
+
+.primary-button.waiter-login-button:hover {
+    -fx-background-color: #4f6d57;
+}
+
+.primary-button.barista-login-button {
+    -fx-background-color: #ad829f;
+    -fx-text-fill: white;
+}
+
+.primary-button.barista-login-button:hover {
+    -fx-background-color: #936d87;
+}
+
+.tables-page {
+    -fx-background-color: #e1ecdf;
+    -fx-font-family: "Segoe UI";
+}
+
+.tables-brand {
+    -fx-text-fill: #64806c;
+    -fx-font-family: "Georgia";
+    -fx-font-size: 50px;
+    -fx-font-weight: bold;
+}
+
+.tables-title {
+    -fx-text-fill: #30251f;
+    -fx-font-family: "Georgia";
+    -fx-font-size: 42px;
+    -fx-font-weight: bold;
+}
+
+.tables-description {
+    -fx-text-fill: #796d63;
+    -fx-font-size: 18px;
+    -fx-padding: 6px 0 0 0;
+}
+
+.back-button {
+    -fx-pref-width: 44px;
+    -fx-pref-height: 44px;
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 22px;
+    -fx-border-color: #a9c6a4;
+    -fx-border-radius: 22px;
+    -fx-text-fill: #486a50;
+    -fx-font-size: 25px;
+    -fx-cursor: hand;
+}
+
+.back-button:hover {
+    -fx-background-color: #d4e6d0;
+    -fx-border-color: #64806c;
+}
+
+.legend-item {
+    -fx-padding: 7px 12px;
+    -fx-background-radius: 20px;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.legend-available {
+    -fx-background-color: #c9e5c5;
+    -fx-text-fill: #315c37;
+}
+
+.legend-occupied {
+    -fx-background-color: #d8c3ad;
+    -fx-text-fill: #594334;
+}
+
+.table-card {
+    -fx-padding: 18px;
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 14px;
+    -fx-border-radius: 14px;
+    -fx-border-width: 1px;
+}
+
+.table-card-number {
+    -fx-text-fill: #30251f;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+.table-card-status {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.table-available {
+    -fx-background-color: #e2f1df;
+    -fx-border-color: #83b77d;
+    -fx-cursor: hand;
+}
+
+.table-available .table-card-status {
+    -fx-text-fill: #386641;
+}
+
+.table-available:hover {
+    -fx-background-color: #c9e5c5;
+    -fx-border-color: #5b9955;
+}
+
+.table-occupied {
+    -fx-background-color: #e5d6c7;
+    -fx-border-color: #b89a7c;
+    -fx-cursor: hand;
+}
+
+.table-occupied .table-card-status {
+    -fx-text-fill: #684c37;
+}
+
+.table-occupied:hover {
+    -fx-background-color: #d8c3ad;
+    -fx-border-color: #927557;
+}
+
+.table-selection-message {
+    -fx-text-fill: #486a50;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
