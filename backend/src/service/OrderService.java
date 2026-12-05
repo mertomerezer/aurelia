@@ -28,8 +28,23 @@ public class OrderService {
             return null;
         }
 
-        kitchenQueue.enqueue(order);
         return order;
+    }
+
+    public boolean submitOrder(int orderId) {
+        Order order = findOrderById(orderId);
+
+        if (order == null || order.getStatus() != OrderStatus.RECEIVED || !order.hasItems()) {
+
+            return false;
+        }
+
+        if (!kitchenQueue.enqueue(order)) {
+            return false;
+        }
+
+        order.setStatus(OrderStatus.QUEUED);
+        return true;
     }
 
     public Order findOrderById(int orderId) {
@@ -67,7 +82,7 @@ public class OrderService {
         return false;
     }
 
-     public boolean cancelOrder(int orderId) {
+    public boolean cancelOrder(int orderId) {
         Order order = findOrderById(orderId);
 
         if (order == null) {
@@ -75,6 +90,11 @@ public class OrderService {
         }
 
         if (order.getStatus() == OrderStatus.RECEIVED) {
+            order.setStatus(OrderStatus.CANCELLED);
+            return true;
+        }
+
+        if (order.getStatus() == OrderStatus.QUEUED) {
             if (!kitchenQueue.removeOrderById(orderId)) {
                 return false;
             }
@@ -83,48 +103,55 @@ public class OrderService {
             return true;
         }
 
-        if (order.getStatus() == OrderStatus.PREPARING)  {
+        if (order.getStatus() == OrderStatus.PREPARING) {
             order.setStatus(OrderStatus.CANCELLED);
             return true;
         }
 
         return false;
-     }
-
-     public boolean addItemToOrder(int orderId, OrderItem item) {
+    }
+    public boolean addItemToOrder(int orderId, OrderItem item) {
         Order order = findOrderById(orderId);
 
         if (order == null
+                || order.getStatus() == OrderStatus.DELIVERED
                 || item == null
                 || item.getProductId() <= 0
                 || item.getProductName() == null
                 || item.getProductName().length() == 0
                 || item.getQuantity() <= 0
-                || item.getUnitPrice() < 0) {
+                || item.getUnitPrice() < 0
+                || item.getUnitPrice() != item.getUnitPrice()
+                || item.getUnitPrice() > Double.MAX_VALUE) {
             return false;
         }
 
         return order.addItem(item);
-     }
+    }
 
-     public boolean removeItemFromOrder(int orderId, int productId) {
+    public boolean removeItemFromOrder(int orderId, int productId) {
         Order order = findOrderById(orderId);
 
-        if (order == null) {
+        if (order == null
+                || order.getStatus() == OrderStatus.DELIVERED
+                || productId <= 0) {
             return false;
         }
 
         return order.removeItemByProductId(productId);
-     }
+    }
 
-     public boolean updateItemQuantity(int orderId, int productId, int newQuantity) {
+    public boolean updateItemQuantity(int orderId, int productId, int newQuantity) {
         Order order = findOrderById(orderId);
 
-        if (order == null || newQuantity <= 0) {
+        if (order == null
+                || order.getStatus() == OrderStatus.DELIVERED
+                || productId <= 0
+                || newQuantity <= 0) {
             return false;
         }
 
-         OrderItem item = order.findItemByProductId(productId);
+        OrderItem item = order.findItemByProductId(productId);
 
         if (item == null) {
             return false;
@@ -132,7 +159,7 @@ public class OrderService {
 
         item.setQuantity(newQuantity);
         return true;
-     }
+    }
 
      public Double calculateOrderTotal(int orderId) {
         Order order = findOrderById(orderId);

@@ -41,6 +41,10 @@ public class Order {
         return items.addItem(item);
     }
 
+    public boolean hasItems() {
+        return !items.isEmpty();
+    }
+
     public OrderItem findItemByProductId(int productId) {
         return items.findItemByProductId(productId);
     }

@@ -109,4 +109,8 @@ public class OrderItemList {
 
         return result;
     }
+
+    public boolean isEmpty() {
+        return head == null;
+    }
 }

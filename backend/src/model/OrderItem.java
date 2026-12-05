@@ -11,7 +11,9 @@ public class OrderItem {
         if (productId <= 0
                 || isBlankName(productName)
                 || quantity <= 0
-                || unitPrice < 0) {
+                || unitPrice < 0
+                || unitPrice != unitPrice
+                || unitPrice > Double.MAX_VALUE) {
             throw new IllegalArgumentException("Ürün bilgileri geçersiz.");
 
         }
