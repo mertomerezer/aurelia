@@ -41,8 +41,24 @@ public class Order {
         return items.addItem(item);
     }
 
+    public OrderItem findItemByProductId(int productId) {
+        return items.findItemByProductId(productId);
+    }
+
+    public boolean removeItemByProductId(int productId) {
+        return items.removeItemByProductId(productId);
+    }
+
     public void printItems() {
         items.printItems();
+    }
+
+    public double calculateTotal() {
+        return items.calculateTotal();
+    }
+
+    public String getItemsText() {
+        return items.getItemsText();
     }
 
     @Override

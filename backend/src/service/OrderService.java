@@ -5,6 +5,7 @@ import structures.OrderList;
 import structures.OrderQueue;
 import model.Order;
 import java.time.LocalDateTime;
+import model.OrderItem;
 
 public class OrderService {
     private final OrderList orderList;
@@ -16,7 +17,12 @@ public class OrderService {
     }
 
     public Order createOrder(int orderId, int tableNumber, LocalDateTime createdAt) {
-        Order order = new Order(orderId, tableNumber, createdAt, OrderStatus.ALINDI);
+
+        if (orderId <= 0 || tableNumber <= 0 || createdAt == null) {
+            return null;
+        }
+
+        Order order = new Order(orderId, tableNumber, createdAt, OrderStatus.RECEIVED);
 
         if (!orderList.addOrder(order)) {
             return null;
@@ -37,7 +43,7 @@ public class OrderService {
             return null;
         }
 
-        order.setStatus(OrderStatus.HAZIRLANIYOR);
+        order.setStatus(OrderStatus.PREPARING);
         return order;
     }
 
@@ -48,13 +54,13 @@ public class OrderService {
             return false;
         }
 
-        if (order.getStatus() == OrderStatus.HAZIRLANIYOR) {
-             order.setStatus(OrderStatus.HAZIR);
+        if (order.getStatus() == OrderStatus.PREPARING) {
+             order.setStatus(OrderStatus.READY);
              return true;
         }
 
-        if (order.getStatus() == OrderStatus.HAZIR) {
-            order.setStatus(OrderStatus.TESLIM_EDILDI);
+        if (order.getStatus() == OrderStatus.READY) {
+            order.setStatus(OrderStatus.DELIVERED);
             return true;
         }
 
@@ -68,20 +74,83 @@ public class OrderService {
             return false;
         }
 
-        if (order.getStatus() == OrderStatus.ALINDI) {
+        if (order.getStatus() == OrderStatus.RECEIVED) {
             if (!kitchenQueue.removeOrderById(orderId)) {
                 return false;
             }
 
-            order.setStatus(OrderStatus.IPTAL);
+            order.setStatus(OrderStatus.CANCELLED);
             return true;
         }
 
-        if (order.getStatus() == OrderStatus.HAZIRLANIYOR)  {
-            order.setStatus(OrderStatus.IPTAL);
+        if (order.getStatus() == OrderStatus.PREPARING)  {
+            order.setStatus(OrderStatus.CANCELLED);
             return true;
         }
 
         return false;
+     }
+
+     public boolean addItemToOrder(int orderId, OrderItem item) {
+        Order order = findOrderById(orderId);
+
+        if (order == null
+                || item == null
+                || item.getProductId() <= 0
+                || item.getProductName() == null
+                || item.getProductName().length() == 0
+                || item.getQuantity() <= 0
+                || item.getUnitPrice() < 0) {
+            return false;
+        }
+
+        return order.addItem(item);
+     }
+
+     public boolean removeItemFromOrder(int orderId, int productId) {
+        Order order = findOrderById(orderId);
+
+        if (order == null) {
+            return false;
+        }
+
+        return order.removeItemByProductId(productId);
+     }
+
+     public boolean updateItemQuantity(int orderId, int productId, int newQuantity) {
+        Order order = findOrderById(orderId);
+
+        if (order == null || newQuantity <= 0) {
+            return false;
+        }
+
+         OrderItem item = order.findItemByProductId(productId);
+
+        if (item == null) {
+            return false;
+        }
+
+        item.setQuantity(newQuantity);
+        return true;
+     }
+
+     public Double calculateOrderTotal(int orderId) {
+        Order order = findOrderById(orderId);
+
+        if (order == null) {
+            return null;
+        }
+
+        return order.calculateTotal();
+     }
+
+     public String getOrderItemsText(int orderId) {
+        Order order = findOrderById(orderId);
+
+        if (order == null) {
+            return null;
+        }
+
+        return order.getItemsText();
      }
 }
