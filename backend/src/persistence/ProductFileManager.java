@@ -48,10 +48,21 @@ public class ProductFileManager {
                     String name = parts[1];
                     ProductCategory category = ProductCategory.valueOf(parts[2]);
                     double price = Double.parseDouble(parts[3]);
+
+                    String availableText = parts[4];
+
+                    if (!availableText.equals("true") && !availableText.equals("false")) {
+
+                        System.out.println("Bozuk satır atlandı (satır " + lineNumber + "): stok değeri true veya false olmalı.");
+                        continue;
+                    }
+
                     boolean isAvailable = Boolean.parseBoolean(parts[4]);
 
 
-                    if (id <= 0 || name.trim().isEmpty() || price <= 0) {
+
+                    if (id <= 0 || name.trim().isEmpty() || price <= 0 || Double.isNaN(price) || Double.isInfinite(price)) {
+
                         System.out.println("Bozuk satır atlandı (satır " + lineNumber + "): id, ad veya fiyat geçersiz.");
                         continue;
                     }
@@ -69,6 +80,9 @@ public class ProductFileManager {
 
         } catch (IOException exception) {
             System.out.println("Dosya okunamadı: " + exception.getMessage());
+
+
+            return null;
         }
 
 
@@ -77,7 +91,8 @@ public class ProductFileManager {
     }
 
 
-    public void saveProducts(ProductLinkedList productList, String filePath) {
+
+    public boolean saveProducts(ProductLinkedList productList, String filePath) {
 
 
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
@@ -100,9 +115,12 @@ public class ProductFileManager {
 
         }
         catch (IOException exception) {
-            System.out.println("Dosyaya yazılamadı: " + exception.getMessage());
-        }
 
+            System.out.println("Dosyaya yazılamadı: " + exception.getMessage());
+            return false;
+        }
+        
+        return true;
 
     }
 

@@ -42,6 +42,29 @@ public class ProductService {
         return null;
     }
 
+
+
+    public Product searchProductByName(String targetName) {
+
+        return productList.searchProduct(targetName);
+    }
+
+
+
+    public Product[] getProductsSortedByPrice() {
+
+        productList.sortProductsPrice();
+        return convertListToArray(productList);
+    }
+
+
+
+    public Product[] getProductsSortedByName() {
+
+        productList.sortProductsName();
+        return convertListToArray(productList);
+    }
+
     public boolean addProduct(int id, String name, ProductCategory category,
                               double price, boolean isAvailable) {
 
@@ -84,12 +107,23 @@ public class ProductService {
     }
 
 
-    public void loadFromFile(String filePath) {
-        productList = fileManager.loadProducts(filePath);
+    public boolean loadFromFile(String filePath) {
+        ProductLinkedList loadedList = fileManager.loadProducts(filePath);
+
+
+        if (loadedList == null) {
+
+            return false;
+        }
+
+        productList = loadedList;
+        return true;
     }
 
-    public void saveToFile(String filePath) {
-        fileManager.saveProducts(productList, filePath);
+
+    public boolean saveToFile(String filePath) {
+
+        return fileManager.saveProducts(productList, filePath);
     }
 
 
@@ -118,6 +152,11 @@ public class ProductService {
 
         if (price <= 0) {
             throw new IllegalArgumentException("Ürün fiyatı 0'dan büyük olmalı.");
+        }
+
+
+        if (Double.isNaN(price) || Double.isInfinite(price)) {
+            throw new IllegalArgumentException("Ürün fiyatı geçerli bir sayı olmalı.");
         }
     }
 
