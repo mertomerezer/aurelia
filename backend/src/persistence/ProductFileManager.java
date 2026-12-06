@@ -7,6 +7,7 @@ import structures.ProductLinkedList;
 import structures.ProductNode;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
+import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -18,6 +19,15 @@ public class ProductFileManager {
 
     public ProductLinkedList loadProducts(String filePath) {
         ProductLinkedList productList = new ProductLinkedList();
+
+
+
+        File productFile = new File(filePath);
+
+        if (!productFile.exists()) {
+            System.out.println("Ürün dosyası bulunamadı, boş liste ile başlanıyor.");
+            return productList;
+        }
 
 
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
@@ -95,6 +105,15 @@ public class ProductFileManager {
     public boolean saveProducts(ProductLinkedList productList, String filePath) {
 
 
+
+        File productFile = new File(filePath);
+        File parentFolder = productFile.getParentFile();
+
+        if (parentFolder != null && !parentFolder.exists()) {
+            parentFolder.mkdirs();
+        }
+
+
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
             ProductNode temp = productList.getHead();
 
@@ -119,7 +138,7 @@ public class ProductFileManager {
             System.out.println("Dosyaya yazılamadı: " + exception.getMessage());
             return false;
         }
-        
+
         return true;
 
     }
