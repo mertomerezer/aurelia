@@ -22,10 +22,12 @@ public class ProductFileManager {
 
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
             String line;
+            int lineNumber = 0;
 
 
             while ((line = reader.readLine()) != null) {
 
+                lineNumber++;
 
                 if (line.trim().isEmpty()) {
                     continue;
@@ -35,14 +37,33 @@ public class ProductFileManager {
                 String[] parts = line.split(",");
 
 
-                int id = Integer.parseInt(parts[0]);
-                String name = parts[1];
-                ProductCategory category = ProductCategory.valueOf(parts[2]);
-                double price = Double.parseDouble(parts[3]);
-                boolean isAvailable = Boolean.parseBoolean(parts[4]);
+                if (parts.length != 5) {
+                    System.out.println("Bozuk satır atlandı (satır " + lineNumber + "): eksik veya fazla alan var.");
+                    continue;
+                }
 
-                Product product = new Product(id, name, category, price, isAvailable);
-                productList.addProduct(product);
+                try {
+
+                    int id = Integer.parseInt(parts[0]);
+                    String name = parts[1];
+                    ProductCategory category = ProductCategory.valueOf(parts[2]);
+                    double price = Double.parseDouble(parts[3]);
+                    boolean isAvailable = Boolean.parseBoolean(parts[4]);
+
+
+                    if (id <= 0 || name.trim().isEmpty() || price <= 0) {
+                        System.out.println("Bozuk satır atlandı (satır " + lineNumber + "): id, ad veya fiyat geçersiz.");
+                        continue;
+                    }
+
+                    Product product = new Product(id, name, category, price, isAvailable);
+                    productList.addProduct(product);
+
+                } catch (NumberFormatException exception) {
+                    System.out.println("Bozuk satır atlandı (satır " + lineNumber + "): sayı okunamadı.");
+                } catch (IllegalArgumentException exception) {
+                    System.out.println("Bozuk satır atlandı (satır " + lineNumber + "): geçersiz kategori.");
+                }
             }
 
 
