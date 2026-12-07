@@ -9,10 +9,10 @@ import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.util.Base64;
 
 public class UserFileStore {
@@ -25,41 +25,77 @@ public class UserFileStore {
         this.file = file;
     }
 
-    public void loadInto(UserLinkedList users) throws IOException {
+    public LoadReport loadInto(UserLinkedList users) throws IOException {
         if (users == null) {
             throw new IllegalArgumentException("Kullanıcı listesi gerekli.");
         }
 
+        LoadReport report = new LoadReport();
+
         if (!Files.exists(file)) {
-            return;
+            return report;
         }
+
+        boolean migrationNeeded = false;
+        int lineNumber = 0;
 
         try (BufferedReader reader =
                      Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
             String line;
 
             while ((line = reader.readLine()) != null) {
+                lineNumber++;
+
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+
                 try {
-                    String[] fields = line.split("\\t", -1);
-                    if (fields.length != 5) {
-                        continue;
+                    if (countFields(line) != 5) {
+                        throw new IllegalArgumentException("Alan sayısı hatalı.");
                     }
 
-                    int userId = Integer.parseInt(fields[0]);
-                    String username = decode(fields[1]);
-                    String displayName = decode(fields[2]);
-                    Role role = Role.valueOf(fields[3]);
-                    String passwordHash = decode(fields[4]);
+                    int userId = Integer.parseInt(getField(line, 0));
+                    String username = decode(getField(line, 1));
+                    String displayName = decode(getField(line, 2));
+                    Role role = Role.valueOf(getField(line, 3));
+                    String storedPassword = decode(getField(line, 4));
+
+                    String passwordHash;
+                    if (storedPassword.startsWith("pbkdf2$")) {
+                        passwordHash = storedPassword;
+                    } else {
+                        passwordHash = PasswordHasher.hash(storedPassword);
+                        migrationNeeded = true;
+                        report.migrated++;
+                    }
 
                     User user = new User(
-                            userId, username, displayName, passwordHash, role
+                            userId,
+                            username,
+                            displayName,
+                            passwordHash,
+                            role
                     );
 
-                    users.addUser(user);
-                } catch (IllegalArgumentException e) {
+                    if (!users.addUser(user)) {
+                        throw new IllegalArgumentException(
+                                "Geçersiz veya yinelenen kullanıcı ID'si/kullanıcı adı."
+                        );
+                    }
+
+                    report.loaded++;
+                } catch (RuntimeException e) {
+                    report.addError(lineNumber, e.getMessage());
                 }
             }
         }
+
+        if (migrationNeeded && !report.hasErrors()) {
+            save(users);
+        }
+
+        return report;
     }
 
     public void save(UserLinkedList users) throws IOException {
@@ -67,12 +103,16 @@ public class UserFileStore {
             throw new IllegalArgumentException("Kullanıcı listesi gerekli.");
         }
 
-        Path parent = file.toAbsolutePath().getParent();
+        Path absoluteFile = file.toAbsolutePath();
+        Path parent = absoluteFile.getParent();
+
         if (parent != null) {
             Files.createDirectories(parent);
         }
 
-        Path tempFile = file.resolveSibling(file.getFileName() + ".tmp");
+        Path tempFile = absoluteFile.resolveSibling(
+                absoluteFile.getFileName().toString() + ".tmp"
+        );
 
         try (BufferedWriter writer =
                      Files.newBufferedWriter(tempFile, StandardCharsets.UTF_8)) {
@@ -93,12 +133,53 @@ public class UserFileStore {
         }
 
         try {
-            Files.move(tempFile, file,
+            Files.move(
+                    tempFile,
+                    absoluteFile,
                     StandardCopyOption.REPLACE_EXISTING,
-                    StandardCopyOption.ATOMIC_MOVE);
+                    StandardCopyOption.ATOMIC_MOVE
+            );
         } catch (AtomicMoveNotSupportedException e) {
-            Files.move(tempFile, file, StandardCopyOption.REPLACE_EXISTING);
+            Files.move(
+                    tempFile,
+                    absoluteFile,
+                    StandardCopyOption.REPLACE_EXISTING
+            );
         }
+    }
+
+    private int countFields(String line) {
+        int count = 1;
+
+        for (int i = 0; i < line.length(); i++) {
+            if (line.charAt(i) == '\t') {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    private String getField(String line, int fieldNumber) {
+        int start = 0;
+
+        for (int i = 0; i < fieldNumber; i++) {
+            int separator = line.indexOf('\t', start);
+
+            if (separator < 0) {
+                throw new IllegalArgumentException("Eksik alan.");
+            }
+
+            start = separator + 1;
+        }
+
+        int end = line.indexOf('\t', start);
+
+        if (end < 0) {
+            end = line.length();
+        }
+
+        return line.substring(start, end);
     }
 
     private String encode(String value) {
@@ -112,5 +193,33 @@ public class UserFileStore {
                 Base64.getDecoder().decode(value),
                 StandardCharsets.UTF_8
         );
+    }
+
+    public static class LoadReport {
+        private int loaded;
+        private int migrated;
+        private String errors = "";
+
+        private void addError(int line, String message) {
+            errors += "Satır " + line + ": "
+                    + (message == null ? "Geçersiz kayıt." : message)
+                    + System.lineSeparator();
+        }
+
+        private boolean hasErrors() {
+            return !errors.isEmpty();
+        }
+
+        public int getLoadedCount() {
+            return loaded;
+        }
+
+        public int getMigratedCount() {
+            return migrated;
+        }
+
+        public String getErrors() {
+            return errors;
+        }
     }
 }
