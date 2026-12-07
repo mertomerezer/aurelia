@@ -1,6 +1,7 @@
 package screens;
 
 import javafx.geometry.Pos;
+import javafx.geometry.Insets;
 import javafx.animation.FillTransition;
 import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
@@ -37,9 +38,9 @@ public class LoginScreen extends StackPane {
         roleLabel.getStyleClass().add("field-label");
 
         ToggleGroup roleGroup = new ToggleGroup();
-        ToggleButton adminRole = createRoleOption("Admin", "Yönetim", "role-admin", roleGroup);
-        ToggleButton waiterRole = createRoleOption("Garson", "Masa ve sipariş", "role-waiter", roleGroup);
-        ToggleButton baristaRole = createRoleOption("Barista", "Hazırlık", "role-barista", roleGroup);
+        ToggleButton adminRole = createRoleOption("ADMIN", "role-admin", roleGroup);
+        ToggleButton waiterRole = createRoleOption("GARSON", "role-waiter", roleGroup);
+        ToggleButton baristaRole = createRoleOption("BARISTA", "role-barista", roleGroup);
         HBox roleOptions = new HBox(12, adminRole, waiterRole, baristaRole);
         roleOptions.getStyleClass().add("role-options");
 
@@ -164,15 +165,47 @@ public class LoginScreen extends StackPane {
         card.setAlignment(Pos.CENTER_LEFT);
         card.getStyleClass().add("login-card");
 
-        getChildren().addAll(background, card);
+        StackPane iconLayer = new StackPane();
+        iconLayer.setMouseTransparent(true);
+        addCafeIcon(iconLayer, "coffee", Pos.TOP_LEFT, new Insets(76, 0, 0, 92), 2.4, -12);
+        addCafeIcon(iconLayer, "toast", Pos.TOP_RIGHT, new Insets(88, 118, 0, 0), 2.2, 14);
+        addCafeIcon(iconLayer, "cake", Pos.CENTER_LEFT, new Insets(0, 0, 4, 64), 2.5, -8);
+        addCafeIcon(iconLayer, "cake", Pos.CENTER_RIGHT, new Insets(0, 68, 0, 0), 2.2, 10);
+        addCafeIcon(iconLayer, "toast", Pos.BOTTOM_LEFT, new Insets(0, 0, 58, 148), 2.0, 12);
+        addCafeIcon(iconLayer, "coffee", Pos.BOTTOM_RIGHT, new Insets(0, 104, 54, 0), 2.3, -10);
+
+        getChildren().addAll(background, iconLayer, card);
         getStyleClass().add("login-page");
     }
 
-    private ToggleButton createRoleOption(String role, String description, String roleStyle, ToggleGroup group) {
-        ToggleButton option = new ToggleButton(role + "\n" + description);
+    private void addCafeIcon(StackPane layer, String type, Pos position, Insets margin, double scale, double rotation) {
+        String path = switch (type) {
+            case "coffee" -> "M4 7h13v9a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7zm13 2h2a3 3 0 0 1 0 6h-2M7 3c-1 1 1 1 0 2m5-2c-1 1 1 1 0 2M3 23h18";
+            case "toast" -> "M5 21V9a7 7 0 0 1 14 0v12H5zm3-3h8M8 11a4 4 0 0 1 8 0";
+            default -> "M3 20h18L12 5 3 20zm3-3h12M9 14h6M11 10h2";
+        };
+        SVGPath icon = new SVGPath();
+        icon.setContent(path);
+        icon.setFill(Color.TRANSPARENT);
+        icon.setStroke(Color.web("#9a7152", 0.24));
+        icon.setStrokeWidth(1.25);
+        icon.setScaleX(scale);
+        icon.setScaleY(scale);
+        icon.setRotate(rotation);
+        StackPane.setAlignment(icon, position);
+        StackPane.setMargin(icon, margin);
+        layer.getChildren().add(icon);
+    }
+
+    private ToggleButton createRoleOption(String role, String roleStyle, ToggleGroup group) {
+        ToggleButton option = new ToggleButton(role);
         option.setToggleGroup(group);
         option.setMaxWidth(Double.MAX_VALUE);
+        option.setMinWidth(0);
+        option.setPrefWidth(0);
         option.setPrefHeight(66);
+        option.setMinHeight(66);
+        option.setMaxHeight(66);
         option.getStyleClass().addAll("role-option", roleStyle);
         HBox.setHgrow(option, javafx.scene.layout.Priority.ALWAYS);
         return option;

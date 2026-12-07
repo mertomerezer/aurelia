@@ -10,6 +10,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
@@ -48,13 +49,15 @@ public class DailyReportScreen extends BorderPane {
 
         Label brand = new Label("AURELIA ROASTERY");
         brand.getStyleClass().add("admin-brand");
-        Label role = new Label("Yönetim paneli");
-        role.getStyleClass().add("admin-role-label");
-        VBox heading = new VBox(4, brand, role);
-        HBox header = new HBox(18, backButton, heading);
-        header.setAlignment(Pos.CENTER_LEFT);
+        VBox heading = new VBox(4, brand);
+        heading.setAlignment(Pos.CENTER);
+        StackPane header = new StackPane(heading);
+        HBox navigation = new HBox(backButton);
+        navigation.setAlignment(Pos.CENTER_LEFT);
+        header.getChildren().add(navigation);
+        StackPane.setAlignment(navigation, Pos.CENTER_LEFT);
         header.setPadding(new Insets(0, 0, 24, 0));
-        header.setMaxWidth(1280);
+        header.setMaxWidth(Double.MAX_VALUE);
         setTop(header);
         BorderPane.setAlignment(header, Pos.TOP_CENTER);
 

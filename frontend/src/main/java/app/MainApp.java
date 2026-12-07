@@ -48,17 +48,17 @@ public class MainApp extends Application {
             MenuStore menuStore
     ) {
         return new LoginScreen(selectedRole -> {
-            if (selectedRole.startsWith("Garson")) {
+            if (selectedRole.equalsIgnoreCase("Garson")) {
                 stage.getScene().setRoot(createWaiterTablesScreen(
                         stage, tableService, tableFile, orderStore, menuStore
                 ));
-            } else if (selectedRole.startsWith("Barista")) {
+            } else if (selectedRole.equalsIgnoreCase("Barista")) {
                 stage.getScene().setRoot(new BaristaOrdersScreen(orderStore,
                         () -> stage.getScene().setRoot(
                                 createLoginScreen(stage, tableService, tableFile, orderStore, menuStore)
                         )
                 ));
-            } else if (selectedRole.startsWith("Admin")) {
+            } else if (selectedRole.equalsIgnoreCase("Admin")) {
                 stage.getScene().setRoot(createAdminDashboard(
                         stage, tableService, tableFile, orderStore, menuStore
                 ));

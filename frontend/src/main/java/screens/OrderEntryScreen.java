@@ -420,7 +420,8 @@ public class OrderEntryScreen extends BorderPane {
         accountTotalLabel.setText(formatPrice(accountTotal));
         paymentButton.setDisable(!occupiedTable || accountTotal <= 0 || !cart.isEmpty()
                 || !allExistingItemsDelivered || paymentReceived);
-        releaseTableButton.setDisable(!paymentReceived);
+        boolean noOrdersOnTable = existingItems.isEmpty() && cart.isEmpty();
+        releaseTableButton.setDisable(!paymentReceived && !(occupiedTable && noOrdersOnTable));
     }
 
     private String statusStyle(OrderStore.Status status) {
@@ -510,7 +511,12 @@ public class OrderEntryScreen extends BorderPane {
     }
 
     private void releaseTable() {
-        if (!paymentReceived) return;
+        boolean noOrdersOnTable = orderStore.getTableOrders().stream()
+                .filter(order -> order.tableNumber() == tableNumber)
+                .flatMap(order -> order.items().stream())
+                .findAny()
+                .isEmpty() && cart.isEmpty();
+        if (!paymentReceived && !(occupiedTable && noOrdersOnTable)) return;
         if (onTableReleaseRequested.getAsBoolean()) {
             Alert success = new Alert(Alert.AlertType.INFORMATION);
             success.setTitle("Masa boşaltıldı");

@@ -10,6 +10,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.util.function.Consumer;
@@ -28,20 +29,21 @@ public class AdminDashboardScreen extends BorderPane {
 
         Label brand = new Label("AURELIA ROASTERY");
         brand.getStyleClass().add("admin-brand");
-        Label role = new Label("Yönetim paneli");
-        role.getStyleClass().add("admin-role-label");
-        VBox heading = new VBox(4, brand, role);
-        HBox header = new HBox(18, backButton, heading);
-        header.setAlignment(Pos.CENTER_LEFT);
-        header.setPadding(new Insets(0, 0, 26, 0));
-        header.setMaxWidth(1280);
-        setTop(header);
-        BorderPane.setAlignment(header, Pos.TOP_CENTER);
-
         Label title = new Label("Yönetim");
         title.getStyleClass().add("admin-title");
         Label description = new Label("Kafe yönetim araçlarına buradan ulaşabilirsin.");
         description.getStyleClass().add("admin-description");
+        VBox heading = new VBox(10, brand, title, description);
+        heading.setAlignment(Pos.CENTER);
+        StackPane header = new StackPane(heading);
+        HBox navigation = new HBox(backButton);
+        navigation.setAlignment(Pos.CENTER_LEFT);
+        header.getChildren().add(navigation);
+        StackPane.setAlignment(navigation, Pos.CENTER_LEFT);
+        header.setMaxWidth(Double.MAX_VALUE);
+        header.setPadding(new Insets(0, 0, 24, 0));
+        setTop(header);
+        BorderPane.setAlignment(header, Pos.TOP_CENTER);
 
         GridPane modules = new GridPane();
         modules.setHgap(18);
@@ -62,7 +64,7 @@ public class AdminDashboardScreen extends BorderPane {
                 () -> onModuleSelected.accept("users")), 1, 1);
         VBox.setVgrow(modules, Priority.ALWAYS);
 
-        VBox content = new VBox(10, title, description, modules);
+        VBox content = new VBox(10, modules);
         content.setFillWidth(true);
         content.setMaxWidth(1280);
         VBox.setMargin(modules, new Insets(16, 0, 0, 0));

@@ -57,21 +57,22 @@ public class BaristaOrdersScreen extends BorderPane {
 
         Label brand = new Label("AURELIA ROASTERY");
         brand.getStyleClass().add("barista-brand");
-        Label role = new Label("Barista paneli");
-        role.getStyleClass().add("barista-role-label");
-        VBox heading = new VBox(4, brand, role);
-
-        HBox header = new HBox(18, backButton, heading);
-        header.setAlignment(Pos.CENTER_LEFT);
-        header.setPadding(new Insets(0, 0, 24, 0));
-        header.setMaxWidth(1280);
-        setTop(header);
-        BorderPane.setAlignment(header, Pos.TOP_CENTER);
-
         Label title = new Label("Sipariş hazırlık alanı");
         title.getStyleClass().add("barista-title");
         Label description = new Label("Ürünleri masa bazında takip et, durumlarını güncelle.");
         description.getStyleClass().add("barista-description");
+        VBox heading = new VBox(10, brand, title, description);
+
+        heading.setAlignment(Pos.CENTER);
+        StackPane header = new StackPane(heading);
+        HBox navigation = new HBox(backButton);
+        navigation.setAlignment(Pos.CENTER_LEFT);
+        header.getChildren().add(navigation);
+        StackPane.setAlignment(navigation, Pos.CENTER_LEFT);
+        header.setPadding(new Insets(0, 0, 24, 0));
+        header.setMaxWidth(Double.MAX_VALUE);
+        setTop(header);
+        BorderPane.setAlignment(header, Pos.TOP_CENTER);
 
         filterPanel = createFilters();
         HBox queueSummary = new HBox(10,
@@ -80,17 +81,18 @@ public class BaristaOrdersScreen extends BorderPane {
                 createQueueCounter("Hazır", readyCount, "queue-ready")
         );
         queueSummary.getStyleClass().add("barista-queue-summary");
+        queueSummary.setAlignment(Pos.CENTER);
         ticketGrid.setHgap(18);
         ticketGrid.setVgap(18);
-        ticketGrid.setAlignment(Pos.TOP_LEFT);
-        ticketGrid.setPrefWrapLength(820);
+        ticketGrid.setAlignment(Pos.TOP_CENTER);
+        ticketGrid.setPrefWrapLength(980);
         ScrollPane ticketScroll = new ScrollPane(ticketGrid);
         ticketScroll.setFitToWidth(true);
         ticketScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         ticketScroll.getStyleClass().add("barista-ticket-scroll");
         VBox.setVgrow(ticketScroll, Priority.ALWAYS);
 
-        VBox content = new VBox(12, title, description, queueSummary, filterPanel, ticketScroll);
+        VBox content = new VBox(16, queueSummary, filterPanel, ticketScroll);
         content.setFillWidth(true);
         content.setMaxWidth(1280);
         VBox.setMargin(filterPanel, new Insets(10, 0, 4, 0));
@@ -127,6 +129,7 @@ public class BaristaOrdersScreen extends BorderPane {
 
     private FlowPane createFilters() {
         FlowPane filters = new FlowPane(8, 8);
+        filters.setAlignment(Pos.CENTER);
         filters.getStyleClass().add("barista-filters");
         addFilter(filters, ALL);
         STATUSES.forEach(status -> addFilter(filters, status.label()));
@@ -232,8 +235,8 @@ public class BaristaOrdersScreen extends BorderPane {
         VBox paper = new VBox(14, orderMeta, table, divider, items);
         paper.setPadding(new Insets(22, 18, 18, 18));
         paper.getStyleClass().add("ticket-paper");
-        paper.setPrefWidth(280);
-        paper.setMinWidth(260);
+        paper.setPrefWidth(330);
+        paper.setMinWidth(300);
 
         Label pin = new Label("●");
         pin.getStyleClass().add("ticket-pin");

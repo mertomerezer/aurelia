@@ -766,26 +766,28 @@
 .barista-brand {
     -fx-text-fill: #ad829f;
     -fx-font-family: "Georgia";
-    -fx-font-size: 22px;
+    -fx-font-size: 50px;
     -fx-font-weight: bold;
 }
 
 .barista-role-label {
     -fx-text-fill: #765f80;
-    -fx-font-size: 14px;
+    -fx-font-size: 18px;
     -fx-font-weight: bold;
 }
 
 .barista-title {
-    -fx-text-fill: #30251f;
+    -fx-text-fill: #765f80;
     -fx-font-family: "Georgia";
-    -fx-font-size: 28px;
+    -fx-font-size: 42px;
     -fx-font-weight: bold;
+    -fx-alignment: center;
 }
 
 .barista-description {
     -fx-text-fill: #796d79;
-    -fx-font-size: 14px;
+    -fx-font-size: 18px;
+    -fx-alignment: center;
 }
 
 .barista-queue-summary {
@@ -793,8 +795,8 @@
 }
 
 .queue-counter {
-    -fx-min-width: 120px;
-    -fx-padding: 10px 14px;
+    -fx-min-width: 170px;
+    -fx-padding: 14px 18px;
     -fx-background-radius: 10px;
     -fx-border-radius: 10px;
     -fx-border-width: 1px;
@@ -810,13 +812,13 @@
 }
 
 .queue-counter-title {
-    -fx-font-size: 11px;
+    -fx-font-size: 13px;
     -fx-font-weight: bold;
 }
 
 .queue-counter-count {
     -fx-font-family: "Georgia";
-    -fx-font-size: 22px;
+    -fx-font-size: 27px;
     -fx-font-weight: bold;
 }
 
@@ -882,7 +884,7 @@
 }
 
 .ticket-card {
-    -fx-padding: 10px 4px 4px 4px;
+    -fx-padding: 12px 6px 6px 6px;
 }
 
 .ticket-paper {
@@ -1168,26 +1170,28 @@
 .admin-brand {
     -fx-text-fill: #a35d3a;
     -fx-font-family: "Georgia";
-    -fx-font-size: 22px;
+    -fx-font-size: 50px;
     -fx-font-weight: bold;
 }
 
 .admin-role-label {
     -fx-text-fill: #684c37;
-    -fx-font-size: 14px;
+    -fx-font-size: 18px;
     -fx-font-weight: bold;
 }
 
 .admin-title {
-    -fx-text-fill: #30251f;
+    -fx-text-fill: #9a5d3b;
     -fx-font-family: "Georgia";
-    -fx-font-size: 28px;
+    -fx-font-size: 42px;
     -fx-font-weight: bold;
+    -fx-alignment: center;
 }
 
 .admin-description {
     -fx-text-fill: #796d63;
-    -fx-font-size: 14px;
+    -fx-font-size: 18px;
+    -fx-alignment: center;
 }
 
 .admin-module-card {
