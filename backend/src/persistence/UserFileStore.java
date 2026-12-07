@@ -57,7 +57,6 @@ public class UserFileStore {
 
                     users.addUser(user);
                 } catch (IllegalArgumentException e) {
-                    // Hatalı veya geçersiz kayıt atlanır.
                 }
             }
         }
