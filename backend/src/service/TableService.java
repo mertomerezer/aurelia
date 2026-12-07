@@ -22,6 +22,21 @@ public class TableService {
         return tableList.addTable(table);
     }
 
+
+    public boolean addTableAndSave(CafeTable table, String filePath) throws IOException {
+        if (!addTable(table)) {
+            return false;
+        }
+        try {
+            saveToFile(filePath);
+            return true;
+        } catch (IOException exception) {
+            removeTable(table.getTableNumber());
+            throw exception;
+        }
+    }
+
+
     public CafeTable findByTableNumber(int tableNumber) {
         return tableList.findByTableNumber(tableNumber);
     }
