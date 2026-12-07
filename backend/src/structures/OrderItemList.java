@@ -113,4 +113,8 @@ public class OrderItemList {
     public boolean isEmpty() {
         return head == null;
     }
+
+    public OrderItemNode getHead() {
+        return head;
+    }
 }
