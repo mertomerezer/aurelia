@@ -5,6 +5,7 @@ import java.io.BufferedWriter;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.File;
 import java.time.LocalDateTime;
 
 import model.Order;
@@ -31,6 +32,13 @@ public class OrderFileManager {
             return false;
         }
 
+        File orderFile = new File(filePath);
+        File parentDirectory = orderFile.getParentFile();
+
+        if (parentDirectory != null && !parentDirectory.exists() && !parentDirectory.mkdirs()) {
+            return false;
+        }
+
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
             OrderListNode currentOrderNode = orderList.getHead();
 
@@ -53,7 +61,7 @@ public class OrderFileManager {
                     writer.write("ITEM|"
                             + order.getOrderId() + "|"
                             + item.getProductId() + "|"
-                            + item.getProductName() + "|"
+                            + escapeField(item.getProductName()) + "|"
                             + item.getQuantity() + "|"
                             + item.getUnitPrice());
                     writer.newLine();
@@ -68,31 +76,16 @@ public class OrderFileManager {
 
             while (currentTaskNode != null) {
                 KitchenItemTask task = currentTaskNode.getTask();
-                OrderItem item = task.getItem();
+                Order taskOrder = orderList.findOrderById(task.getOrderId());
 
-                writer.write("TASK|"
-                        + task.getOrderId() + "|"
-                        + item.getProductId() + "|"
-                        + item.getProductName() + "|"
-                        + item.getQuantity() + "|"
-                        + item.getUnitPrice());
-                writer.newLine();
-
-                currentTaskNode = currentTaskNode.getNext();
-            }
-
-            currentTaskNode = activeKitchenTasksHead;
-
-            while (currentTaskNode != null) {
-                KitchenItemTask task = currentTaskNode.getTask();
-
-                if (!task.isCancelled()) {
+                if (taskOrder != null
+                        && taskOrder.getStatus() != OrderStatus.CANCELLED) {
                     OrderItem item = task.getItem();
 
                     writer.write("TASK|"
                             + task.getOrderId() + "|"
                             + item.getProductId() + "|"
-                            + item.getProductName() + "|"
+                            + escapeField(item.getProductName()) + "|"
                             + item.getQuantity() + "|"
                             + item.getUnitPrice());
                     writer.newLine();
@@ -101,6 +94,28 @@ public class OrderFileManager {
                 currentTaskNode = currentTaskNode.getNext();
             }
 
+            currentTaskNode = activeKitchenTasksHead;
+
+            while (currentTaskNode != null) {
+                KitchenItemTask task = currentTaskNode.getTask();
+                Order taskOrder = orderList.findOrderById(task.getOrderId());
+
+                if (!task.isCancelled()
+                        && taskOrder != null
+                        && taskOrder.getStatus() != OrderStatus.CANCELLED) {
+                    OrderItem item = task.getItem();
+
+                    writer.write("TASK|"
+                            + task.getOrderId() + "|"
+                            + item.getProductId() + "|"
+                            + escapeField(item.getProductName()) + "|"
+                            + item.getQuantity() + "|"
+                            + item.getUnitPrice());
+                    writer.newLine();
+                }
+
+                currentTaskNode = currentTaskNode.getNext();
+            }
             return true;
         } catch (IOException exception) {
             return false;
@@ -118,6 +133,17 @@ public class OrderFileManager {
             return false;
         }
 
+        File orderFile = new File(filePath);
+
+        OrderList loadedOrderList = new OrderList();
+        KitchenItemTaskQueue loadedTaskQueue = new KitchenItemTaskQueue();
+
+        if (!orderFile.exists()) {
+            orderList.replaceWith(loadedOrderList);
+            kitchenItemTaskQueue.replaceWith(loadedTaskQueue);
+            return true;
+        }
+
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
             String line;
 
@@ -126,8 +152,11 @@ public class OrderFileManager {
                     continue;
                 }
 
-                String[] parts = line.split("\\|");
+                String[] parts = splitEscapedFields(line);
 
+                if (parts == null) {
+                    return false;
+                }
                 if (parts[0].equals("ORDER")) {
                     if (parts.length != 6) {
                         return false;
@@ -145,7 +174,7 @@ public class OrderFileManager {
 
                     order.setMainPreparationComplete(mainPreparationComplete);
 
-                    if (!orderList.addOrder(order)) {
+                    if (!loadedOrderList.addOrder(order)) {
                         return false;
                     }
 
@@ -160,7 +189,7 @@ public class OrderFileManager {
                     int quantity = Integer.parseInt(parts[4]);
                     double unitPrice = Double.parseDouble(parts[5]);
 
-                    Order order = orderList.findOrderById(orderId);
+                    Order order = loadedOrderList.findOrderById(orderId);
 
                     if (order == null) {
                         return false;
@@ -188,12 +217,15 @@ public class OrderFileManager {
                     int quantity = Integer.parseInt(parts[4]);
                     double unitPrice = Double.parseDouble(parts[5]);
 
-                    Order order = orderList.findOrderById(orderId);
+                    Order order = loadedOrderList.findOrderById(orderId);
 
                     if (order == null) {
                         return false;
                     }
 
+                    if (order.getStatus() == OrderStatus.CANCELLED) {
+                        continue;
+                    }
                     OrderItem item = new OrderItem(
                             productId,
                             productName,
@@ -201,10 +233,9 @@ public class OrderFileManager {
                             unitPrice
                     );
 
-                    KitchenItemTask task =
-                            new KitchenItemTask(orderId, item);
+                    KitchenItemTask task = new KitchenItemTask(orderId, item);
 
-                    if (!kitchenItemTaskQueue.enqueue(task)) {
+                    if (!loadedTaskQueue.enqueue(task)) {
                         return false;
                     }
 
@@ -215,9 +246,77 @@ public class OrderFileManager {
                 }
             }
 
+            orderList.replaceWith(loadedOrderList);
+            kitchenItemTaskQueue.replaceWith(loadedTaskQueue);
             return true;
         } catch (IOException | RuntimeException exception) {
             return false;
         }
+    }
+    private String escapeField(String value) {
+        String result = "";
+        int index = 0;
+
+        while (index < value.length()) {
+            char character = value.charAt(index);
+
+            if (character == '\\') {
+                result += "\\\\";
+            } else if (character == '|') {
+                result += "\\|";
+            } else {
+                result += character;
+            }
+
+            index++;
+        }
+
+        return result;
+    }
+
+    private String[] splitEscapedFields(String line) {
+        String[] fields = new String[6];
+        String value = "";
+        int fieldIndex = 0;
+        int index = 0;
+
+        while (index < line.length()) {
+            char character = line.charAt(index);
+
+            if (character == '\\') {
+                index++;
+
+                if (index >= line.length()) {
+                    return null;
+                }
+
+                char escapedCharacter = line.charAt(index);
+
+                if (escapedCharacter != '\\' && escapedCharacter != '|') {
+                    return null;
+                }
+
+                value += escapedCharacter;
+            } else if (character == '|') {
+                if (fieldIndex >= 5) {
+                    return null;
+                }
+
+                fields[fieldIndex] = value;
+                fieldIndex++;
+                value = "";
+            } else {
+                value += character;
+            }
+
+            index++;
+        }
+
+        if (fieldIndex != 5) {
+            return null;
+        }
+
+        fields[fieldIndex] = value;
+        return fields;
     }
 }

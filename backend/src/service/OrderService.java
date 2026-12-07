@@ -71,6 +71,7 @@ public class OrderService {
                 orderList, kitchenItemTaskQueue, filePath)) {
             return false;
         }
+        kitchenQueue.clear();
 
         OrderListNode current = orderList.getHead();
 
@@ -270,6 +271,21 @@ public class OrderService {
         return false;
     }
 
+    private void cancelKitchenItemTasksForOrder(int orderId) {
+        kitchenItemTaskQueue.removeTasksByOrderId(orderId);
+
+        KitchenItemTaskNode current = activeKitchenTasksHead;
+
+        while (current != null) {
+            KitchenItemTask task = current.getTask();
+
+            if (task.getOrderId() == orderId) {
+                task.cancel();
+            }
+
+            current = current.getNext();
+        }
+    }
     public boolean cancelOrder(int orderId) {
         Order order = findOrderById(orderId);
 
@@ -278,6 +294,7 @@ public class OrderService {
         }
 
         if (order.getStatus() == OrderStatus.RECEIVED) {
+            cancelKitchenItemTasksForOrder(orderId);
             order.setStatus(OrderStatus.CANCELLED);
             return true;
         }
@@ -287,16 +304,19 @@ public class OrderService {
                 return false;
             }
 
+            cancelKitchenItemTasksForOrder(orderId);
             order.setStatus(OrderStatus.CANCELLED);
             return true;
         }
 
         if (order.getStatus() == OrderStatus.PREPARING) {
+            cancelKitchenItemTasksForOrder(orderId);
             order.setStatus(OrderStatus.CANCELLED);
             return true;
         }
 
         if (order.getStatus() == OrderStatus.READY) {
+            cancelKitchenItemTasksForOrder(orderId);
             order.setStatus(OrderStatus.CANCELLED);
             return true;
         }

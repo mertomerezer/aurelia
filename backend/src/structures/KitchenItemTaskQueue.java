@@ -4,7 +4,7 @@ import model.KitchenItemTask;
 
 public class KitchenItemTaskQueue {
     private KitchenItemTaskNode front;
-    private  KitchenItemTaskNode rear;
+    private KitchenItemTaskNode rear;
 
     public boolean enqueue(KitchenItemTask task) {
         if (task == null) {
@@ -82,6 +82,44 @@ public class KitchenItemTaskQueue {
         return removedCount;
     }
 
+    public int removeTasksByOrderId(int orderId) {
+        if (orderId <= 0) {
+            return 0;
+        }
+
+        int removeCount = 0;
+        KitchenItemTaskNode previous = null;
+        KitchenItemTaskNode current = front;
+
+        while (current != null) {
+            KitchenItemTask task = current.getTask();
+
+            if (task.getOrderId() == orderId) {
+                if (previous == null) {
+                    front = current.getNext();
+                } else {
+                    previous.setNext(current.getNext());
+                }
+
+                if (current == rear) {
+                    rear = previous;
+                }
+
+                current = current.getNext();
+                removeCount++;
+            } else {
+                previous = current;
+                current = current.getNext();
+            }
+        }
+
+        if (front == null) {
+            rear = null;
+        }
+
+        return removeCount;
+    }
+
     public int reducePendingTaskQuantity(
             int orderId, int productId, int quantityToReduce) {
         if (orderId <= 0 || productId <= 0 || quantityToReduce <= 0) {
@@ -116,7 +154,8 @@ public class KitchenItemTaskQueue {
                     current = current.getNext();
                     removedTaskCount++;
                 } else {
-                    task.getItem().setQuantity(taskQuantity - remainingReduction);
+                    task.getItem().setQuantity(
+                            taskQuantity - remainingReduction);
                     remainingReduction = 0;
                 }
             } else {
@@ -138,5 +177,14 @@ public class KitchenItemTaskQueue {
 
     public boolean isEmpty() {
         return front == null;
+    }
+
+    public void replaceWith(KitchenItemTaskQueue source) {
+        if (source == null || source == this) {
+            return;
+        }
+
+        this.front = source.front;
+        this.rear = source.rear;
     }
 }

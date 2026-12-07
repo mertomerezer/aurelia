@@ -176,4 +176,13 @@ public class OrderList {
     public OrderListNode getHead() {
         return head;
     }
+
+    public void replaceWith(OrderList source) {
+        if (source == null || source == this) {
+            return;
+        }
+
+        this.head = source.head;
+        this.tail = source.tail;
+    }
 }
