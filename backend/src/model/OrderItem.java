@@ -1,7 +1,5 @@
 package model;
 
-import java.util.PrimitiveIterator;
-
 public class OrderItem {
     private int productId;
     private String productName;
