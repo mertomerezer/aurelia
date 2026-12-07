@@ -334,6 +334,113 @@
     -fx-border-width: 1px;
 }
 
+.table-card-selected {
+    -fx-border-width: 3px;
+}
+
+.selected-table-panel {
+    -fx-padding: 18px 16px;
+    -fx-pref-width: 240px;
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 12px;
+    -fx-border-color: #a9c6a4;
+    -fx-border-radius: 12px;
+}
+
+.selected-table-panel.table-occupied {
+    -fx-background-color: #f5efe7;
+    -fx-border-color: #b89a7c;
+}
+
+.selected-table-panel.table-available {
+    -fx-background-color: #f7faf5;
+    -fx-border-color: #a9c6a4;
+}
+
+.selected-table-panel .primary-button {
+    -fx-max-width: 220px;
+    -fx-background-color: #64806c;
+}
+
+.selected-table-panel .primary-button:hover {
+    -fx-background-color: #4f6d57;
+}
+
+.selected-table-panel .primary-button:disabled {
+    -fx-background-color: #d8ded6;
+    -fx-border-color: #c9d0c7;
+    -fx-text-fill: #7d877d;
+    -fx-opacity: 1;
+    -fx-cursor: default;
+}
+
+.selected-table-panel .payment-button {
+    -fx-background-color: #e2eff5;
+    -fx-border-color: #b7d1df;
+    -fx-text-fill: #4e7184;
+}
+
+.selected-table-panel .payment-button:hover {
+    -fx-background-color: #d1e5ee;
+    -fx-border-color: #7da9bf;
+}
+
+.ready-orders-section {
+    -fx-padding: 10px;
+    -fx-background-color: #f2f8fb;
+    -fx-background-radius: 10px;
+    -fx-border-color: #c7dce6;
+    -fx-border-radius: 10px;
+}
+
+.ready-orders-title {
+    -fx-text-fill: #4e7184;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.ready-orders-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+}
+
+.ready-orders-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.ready-order-row {
+    -fx-padding: 5px 0;
+    -fx-border-color: transparent transparent #dce8ed transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.ready-order-product {
+    -fx-text-fill: #493a31;
+    -fx-font-size: 11px;
+}
+
+.delivery-confirm-button {
+    -fx-background-color: #e2eff5;
+    -fx-background-radius: 7px;
+    -fx-border-color: #b7d1df;
+    -fx-border-radius: 7px;
+    -fx-text-fill: #4e7184;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.delivery-confirm-button:hover {
+    -fx-background-color: #d1e5ee;
+    -fx-border-color: #7da9bf;
+}
+
+.small-status-button {
+    -fx-pref-height: 34px;
+    -fx-font-size: 12px;
+}
+
 .table-card-number {
     -fx-text-fill: #30251f;
     -fx-font-size: 17px;
@@ -343,6 +450,19 @@
 .table-card-status {
     -fx-font-size: 13px;
     -fx-font-weight: bold;
+}
+
+.table-card-pending {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.table-card-pending-active {
+    -fx-text-fill: #7b6330;
+}
+
+.table-card-pending-empty {
+    -fx-text-fill: #7b8279;
 }
 
 .table-available {
@@ -379,4 +499,989 @@
     -fx-text-fill: #486a50;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
+}
+
+.secondary-button {
+    -fx-pref-height: 40px;
+    -fx-background-color: #d4e6d0;
+    -fx-background-radius: 8px;
+    -fx-border-color: #a9c6a4;
+    -fx-border-radius: 8px;
+    -fx-text-fill: #3f6144;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.secondary-button:hover {
+    -fx-background-color: #c5ddc0;
+    -fx-border-color: #64806c;
+}
+
+.order-page {
+    -fx-background-color: #e1ecdf;
+    -fx-font-family: "Segoe UI";
+}
+
+.order-brand {
+    -fx-text-fill: #64806c;
+    -fx-font-family: "Georgia";
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.order-table-info {
+    -fx-text-fill: #486a50;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.order-menu-panel {
+    -fx-padding: 20px;
+    -fx-background-color: #f7faf5;
+    -fx-background-radius: 14px;
+    -fx-border-color: #c9d9c9;
+    -fx-border-radius: 14px;
+}
+
+.order-section-title {
+    -fx-text-fill: #30251f;
+    -fx-font-family: "Georgia";
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+}
+
+.order-section-subtitle {
+    -fx-text-fill: #796d63;
+    -fx-font-size: 13px;
+}
+
+.category-button {
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 18px;
+    -fx-border-color: #c9d9c9;
+    -fx-border-radius: 18px;
+    -fx-text-fill: #486a50;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+}
+
+.category-button-active,
+.category-button:hover {
+    -fx-background-color: #64806c;
+    -fx-border-color: #64806c;
+    -fx-text-fill: white;
+}
+
+.product-search {
+    -fx-pref-height: 40px;
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 8px;
+    -fx-border-color: #c9d9c9;
+    -fx-border-radius: 8px;
+    -fx-padding: 0 12px;
+    -fx-font-size: 13px;
+    -fx-prompt-text-fill: #9a9188;
+}
+
+.product-search:focused {
+    -fx-border-color: #64806c;
+    -fx-border-width: 1.5px;
+}
+
+.order-menu-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+}
+
+.product-card {
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 12px;
+    -fx-border-color: #d9e3d5;
+    -fx-border-radius: 12px;
+}
+
+.product-card:hover {
+    -fx-border-color: #83a889;
+    -fx-effect: dropshadow(gaussian, rgba(47, 66, 48, 0.12), 12, 0.1, 0, 3);
+}
+
+.product-category {
+    -fx-text-fill: #64806c;
+    -fx-font-size: 11px;
+}
+
+.product-name {
+    -fx-text-fill: #30251f;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.product-price {
+    -fx-text-fill: #684c37;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.order-summary-panel {
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 14px;
+    -fx-border-color: #c9d9c9;
+    -fx-border-radius: 14px;
+}
+
+.order-submit-button {
+    -fx-background-color: #d4e6d0;
+    -fx-border-color: #a9c6a4;
+    -fx-border-radius: 8px;
+    -fx-text-fill: #315c37;
+}
+
+.order-submit-button:hover {
+    -fx-background-color: #c5ddc0;
+    -fx-border-color: #64806c;
+}
+
+.account-divider {
+    -fx-min-height: 1px;
+    -fx-pref-height: 1px;
+    -fx-background-color: #e9e1d7;
+}
+
+.account-total {
+    -fx-text-fill: #4e7184;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.account-list-title {
+    -fx-text-fill: #5f534a;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.cancelled-order-row {
+    -fx-background-color: #fff5f4;
+    -fx-background-radius: 6px;
+    -fx-padding: 7px 8px;
+}
+
+.cancelled-order-text {
+    -fx-text-fill: #9a6666;
+}
+
+.cancelled-order-strike {
+    -fx-stroke: #a85e5e;
+    -fx-stroke-width: 1.4px;
+    -fx-opacity: 0.9;
+    -fx-mouse-transparent: true;
+}
+
+.order-page .payment-button {
+    -fx-background-color: #e2eff5;
+    -fx-border-color: #b7d1df;
+    -fx-border-radius: 8px;
+    -fx-text-fill: #4e7184;
+}
+
+.order-page .payment-button:hover {
+    -fx-background-color: #d1e5ee;
+    -fx-border-color: #7da9bf;
+}
+
+.order-page .payment-button:disabled {
+    -fx-background-color: #e8eef1;
+    -fx-border-color: #d2dce1;
+    -fx-text-fill: #81919a;
+    -fx-opacity: 1;
+    -fx-cursor: default;
+}
+
+.order-empty-cart {
+    -fx-text-fill: #8a8077;
+    -fx-font-size: 13px;
+    -fx-padding: 14px 0;
+}
+
+.cart-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+}
+
+.cart-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.cart-item-row {
+    -fx-padding: 10px 0;
+    -fx-border-color: transparent transparent #eee6dc transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.cart-item-name {
+    -fx-text-fill: #30251f;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.cart-item-price {
+    -fx-text-fill: #796d63;
+    -fx-font-size: 12px;
+}
+
+.quantity-button {
+    -fx-min-width: 26px;
+    -fx-min-height: 26px;
+    -fx-background-color: #e1ecdf;
+    -fx-background-radius: 13px;
+    -fx-text-fill: #486a50;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.cart-quantity {
+    -fx-min-width: 18px;
+    -fx-alignment: center;
+    -fx-text-fill: #30251f;
+    -fx-font-weight: bold;
+}
+
+.barista-page {
+    -fx-background-color: #f6eff8;
+    -fx-font-family: "Segoe UI";
+}
+
+.barista-page .back-button {
+    -fx-border-color: #d4c6dc;
+    -fx-text-fill: #765f80;
+}
+
+.barista-page .back-button:hover {
+    -fx-background-color: #e8ddec;
+    -fx-border-color: #ad91b8;
+}
+
+.barista-brand {
+    -fx-text-fill: #ad829f;
+    -fx-font-family: "Georgia";
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.barista-role-label {
+    -fx-text-fill: #765f80;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.barista-title {
+    -fx-text-fill: #30251f;
+    -fx-font-family: "Georgia";
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+
+.barista-description {
+    -fx-text-fill: #796d79;
+    -fx-font-size: 14px;
+}
+
+.barista-queue-summary {
+    -fx-padding: 4px 0;
+}
+
+.queue-counter {
+    -fx-min-width: 120px;
+    -fx-padding: 10px 14px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+    -fx-cursor: hand;
+}
+
+.queue-counter:hover {
+    -fx-effect: dropshadow(gaussian, rgba(57, 44, 38, 0.12), 8, 0.12, 0, 2);
+}
+
+.queue-counter:focused {
+    -fx-border-width: 2px;
+}
+
+.queue-counter-title {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.queue-counter-count {
+    -fx-font-family: "Georgia";
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.queue-new {
+    -fx-background-color: #f1e8f2;
+    -fx-border-color: #d4c6dc;
+}
+
+.queue-new .queue-counter-title,
+.queue-new .queue-counter-count {
+    -fx-text-fill: #765f80;
+}
+
+.queue-preparing {
+    -fx-background-color: #fffbee;
+    -fx-border-color: #e2cf91;
+}
+
+.queue-preparing .queue-counter-title,
+.queue-preparing .queue-counter-count {
+    -fx-text-fill: #80682e;
+}
+
+.queue-ready {
+    -fx-background-color: #e1ecdf;
+    -fx-border-color: #a9c6a4;
+}
+
+.queue-ready .queue-counter-title,
+.queue-ready .queue-counter-count {
+    -fx-text-fill: #3f6144;
+}
+
+.barista-filters {
+    -fx-padding: 0 0 4px 0;
+}
+
+.barista-filter-button {
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 18px;
+    -fx-border-color: #d4c6dc;
+    -fx-border-radius: 18px;
+    -fx-text-fill: #765f80;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+}
+
+.barista-filter-button:hover,
+.barista-filter-active {
+    -fx-background-color: #ad829f;
+    -fx-border-color: #ad829f;
+    -fx-text-fill: white;
+}
+
+.barista-ticket-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+}
+
+.barista-ticket-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.ticket-card {
+    -fx-padding: 10px 4px 4px 4px;
+}
+
+.ticket-paper {
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 5px 5px 12px 12px;
+    -fx-border-color: #e3d9ca;
+    -fx-border-radius: 5px 5px 12px 12px;
+    -fx-border-width: 1px 1px 3px 1px;
+    -fx-effect: dropshadow(gaussian, rgba(57, 44, 38, 0.12), 12, 0.12, 0, 4);
+}
+
+.ticket-new {
+    -fx-border-color: #e3d9ca;
+}
+
+.ticket-preparing {
+    -fx-border-color: #c6b1d2;
+}
+
+.ticket-ready {
+    -fx-border-color: #a9c6a4;
+}
+
+.ticket-paper.ticket-cancelled {
+    -fx-background-color: #fff5f4;
+    -fx-border-color: #d9aaaa;
+}
+
+.ticket-paper.ticket-preparing {
+    -fx-background-color: #fffbee;
+    -fx-border-color: #e2cf91;
+}
+
+.ticket-paper.ticket-delivered {
+    -fx-background-color: #f2f8fb;
+    -fx-border-color: #b7d1df;
+}
+
+.ticket-pin {
+    -fx-text-fill: #ad829f;
+    -fx-font-size: 18px;
+    -fx-effect: dropshadow(gaussian, rgba(47, 36, 28, 0.24), 3, 0.2, 0, 1);
+}
+
+.ticket-pin.ticket-cancelled {
+    -fx-text-fill: #c87979;
+}
+
+.ticket-pin.ticket-preparing {
+    -fx-text-fill: #c7a64d;
+}
+
+.ticket-pin.ticket-delivered {
+    -fx-text-fill: #7da9bf;
+}
+
+.ticket-order-number {
+    -fx-text-fill: #948878;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.ticket-time {
+    -fx-text-fill: #948878;
+    -fx-font-size: 11px;
+}
+
+.ticket-table-number {
+    -fx-text-fill: #30251f;
+    -fx-font-family: "Georgia";
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.ticket-status {
+    -fx-padding: 5px 9px;
+    -fx-background-radius: 14px;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.ticket-status.ticket-new {
+    -fx-background-color: #f1e8f2;
+    -fx-text-fill: #765f80;
+}
+
+.ticket-status.ticket-preparing {
+    -fx-background-color: #f5edca;
+    -fx-text-fill: #80682e;
+}
+
+.ticket-status.ticket-ready {
+    -fx-background-color: #e1ecdf;
+    -fx-text-fill: #3f6144;
+}
+
+.ticket-status.ticket-cancelled {
+    -fx-background-color: #f3dedd;
+    -fx-text-fill: #8c4f4f;
+}
+
+.ticket-status.ticket-delivered {
+    -fx-background-color: #e2eff5;
+    -fx-text-fill: #4e7184;
+}
+
+.ticket-divider {
+    -fx-min-height: 1px;
+    -fx-pref-height: 1px;
+    -fx-background-color: #e9e1d7;
+}
+
+.ticket-item-quantity {
+    -fx-min-width: 32px;
+    -fx-text-fill: #ad829f;
+    -fx-font-weight: bold;
+}
+
+.ticket-item-name {
+    -fx-text-fill: #493a31;
+    -fx-font-size: 14px;
+}
+
+.ticket-item-row {
+    -fx-padding: 7px 0;
+    -fx-border-color: transparent transparent #eee6dc transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.ticket-item-advance {
+    -fx-min-width: 25px;
+    -fx-min-height: 25px;
+    -fx-background-color: #f1e8f2;
+    -fx-background-radius: 13px;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-text-fill: #5b4963;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.ticket-item-advance.ticket-preparing {
+    -fx-background-color: #f5edca;
+    -fx-text-fill: #80682e;
+}
+
+.ticket-item-advance.ticket-ready {
+    -fx-background-color: #e1ecdf;
+    -fx-text-fill: #3f6144;
+}
+
+.ticket-item-advance.ticket-delivered {
+    -fx-background-color: #e2eff5;
+    -fx-text-fill: #4e7184;
+}
+
+.ticket-item-advance.ticket-cancelled {
+    -fx-background-color: #f3dedd;
+    -fx-text-fill: #8c4f4f;
+}
+
+.ticket-item-advance:disabled {
+    -fx-opacity: 0.6;
+    -fx-cursor: default;
+}
+
+.ticket-item-cancel {
+    -fx-min-width: 25px;
+    -fx-min-height: 25px;
+    -fx-background-color: #f3dedd;
+    -fx-background-radius: 13px;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-text-fill: #8c4f4f;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.ticket-item-cancel:hover {
+    -fx-background-color: #e9c5c3;
+}
+
+.ticket-item-cancel:disabled {
+    -fx-opacity: 0.45;
+    -fx-cursor: default;
+}
+
+.ticket-action-button {
+    -fx-pref-height: 38px;
+    -fx-background-color: #f1e8f2;
+    -fx-background-radius: 8px;
+    -fx-border-color: #d4c6dc;
+    -fx-border-radius: 8px;
+    -fx-text-fill: #5b4963;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.ticket-action-button:hover {
+    -fx-background-color: #e8ddec;
+    -fx-border-color: #ad829f;
+}
+
+.ticket-paper.ticket-preparing .ticket-action-button {
+    -fx-background-color: #f5edca;
+    -fx-border-color: #e2cf91;
+    -fx-text-fill: #80682e;
+}
+
+.ticket-paper.ticket-preparing .ticket-action-button:hover {
+    -fx-background-color: #efe2ae;
+    -fx-border-color: #c7a64d;
+}
+
+.ticket-paper.ticket-ready .ticket-action-button {
+    -fx-background-color: #e1ecdf;
+    -fx-border-color: #a9c6a4;
+    -fx-text-fill: #3f6144;
+}
+
+.ticket-paper.ticket-ready .ticket-action-button:hover {
+    -fx-background-color: #cfe2cb;
+    -fx-border-color: #64806c;
+}
+
+.ticket-paper.ticket-delivered .ticket-action-button,
+.ticket-paper.ticket-delivered .ticket-action-button:disabled {
+    -fx-background-color: #e2eff5;
+    -fx-border-color: #b7d1df;
+    -fx-text-fill: #4e7184;
+}
+
+.ticket-action-button:disabled {
+    -fx-background-color: #e1ecdf;
+    -fx-border-color: #a9c6a4;
+    -fx-text-fill: #3f6144;
+    -fx-opacity: 1;
+    -fx-cursor: default;
+}
+
+.ticket-paper.ticket-cancelled .ticket-action-button:disabled {
+    -fx-background-color: #f3dedd;
+    -fx-border-color: #dfbaba;
+    -fx-text-fill: #8c4f4f;
+}
+
+.ticket-paper.ticket-delivered .ticket-action-button:disabled {
+    -fx-background-color: #e2eff5;
+    -fx-border-color: #b7d1df;
+    -fx-text-fill: #4e7184;
+}
+
+.barista-no-tickets {
+    -fx-padding: 28px;
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 12px;
+    -fx-text-fill: #796d79;
+    -fx-font-size: 14px;
+}
+
+.admin-page {
+    -fx-background-color: #eee2d4;
+    -fx-font-family: "Segoe UI";
+}
+
+.admin-page .back-button {
+    -fx-border-color: #c7aa8b;
+    -fx-text-fill: #684c37;
+}
+
+.admin-page .back-button:hover {
+    -fx-background-color: #e5d6c7;
+    -fx-border-color: #a35d3a;
+}
+
+.admin-brand {
+    -fx-text-fill: #a35d3a;
+    -fx-font-family: "Georgia";
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.admin-role-label {
+    -fx-text-fill: #684c37;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.admin-title {
+    -fx-text-fill: #30251f;
+    -fx-font-family: "Georgia";
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+
+.admin-description {
+    -fx-text-fill: #796d63;
+    -fx-font-size: 14px;
+}
+
+.admin-module-card {
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 14px;
+    -fx-border-color: #d9c7b5;
+    -fx-border-radius: 14px;
+    -fx-effect: dropshadow(gaussian, rgba(47, 36, 28, 0.08), 10, 0.1, 0, 3);
+}
+
+.admin-module-title {
+    -fx-text-fill: #684c37;
+    -fx-font-family: "Georgia";
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.admin-module-description {
+    -fx-text-fill: #796d63;
+    -fx-font-size: 12px;
+}
+
+.admin-module-status {
+    -fx-text-fill: #9a8878;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.admin-module-card-active {
+    -fx-cursor: hand;
+}
+
+.admin-module-card-active:hover {
+    -fx-border-color: #a35d3a;
+    -fx-effect: dropshadow(gaussian, rgba(47, 36, 28, 0.16), 14, 0.12, 0, 4);
+}
+
+.admin-module-action {
+    -fx-text-fill: #a35d3a;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.admin-add-button {
+    -fx-pref-height: 40px;
+    -fx-background-color: #a35d3a;
+    -fx-background-radius: 8px;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.admin-add-button:hover {
+    -fx-background-color: #874a2f;
+}
+
+.admin-product-row {
+    -fx-padding: 14px 16px;
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 10px;
+    -fx-border-color: #e1d4c7;
+    -fx-border-radius: 10px;
+}
+
+.admin-product-name {
+    -fx-text-fill: #30251f;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.admin-product-category {
+    -fx-text-fill: #796d63;
+    -fx-font-size: 11px;
+}
+
+.admin-product-price {
+    -fx-text-fill: #684c37;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.admin-product-availability {
+    -fx-padding: 5px 8px;
+    -fx-background-radius: 12px;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.product-available {
+    -fx-background-color: #e1ecdf;
+    -fx-text-fill: #3f6144;
+}
+
+.product-unavailable {
+    -fx-background-color: #f3dedd;
+    -fx-text-fill: #8c4f4f;
+}
+
+.admin-row-button {
+    -fx-background-color: #eee2d4;
+    -fx-background-radius: 7px;
+    -fx-text-fill: #684c37;
+    -fx-cursor: hand;
+}
+
+.password-toggle-text {
+    -fx-min-width: 72px;
+    -fx-background-color: transparent;
+    -fx-text-fill: #684c37;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.password-toggle-text:hover {
+    -fx-text-fill: #a35d3a;
+}
+
+.admin-delete-button {
+    -fx-background-color: #f3dedd;
+    -fx-background-radius: 7px;
+    -fx-text-fill: #8c4f4f;
+    -fx-cursor: hand;
+}
+
+.admin-order-row {
+    -fx-padding: 12px 14px;
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 9px;
+    -fx-border-color: #e1d4c7;
+    -fx-border-radius: 9px;
+}
+
+.admin-order-id {
+    -fx-min-width: 42px;
+    -fx-text-fill: #9a8878;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.admin-order-table {
+    -fx-min-width: 54px;
+    -fx-text-fill: #684c37;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.admin-user-role {
+    -fx-padding: 6px 10px;
+    -fx-background-radius: 14px;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.admin-user-role-admin {
+    -fx-background-color: #eee2d4;
+    -fx-text-fill: #684c37;
+}
+
+.admin-user-role-waiter {
+    -fx-background-color: #e1ecdf;
+    -fx-text-fill: #3f6144;
+}
+
+.admin-user-role-barista {
+    -fx-background-color: #f1e8f2;
+    -fx-text-fill: #765f80;
+}
+
+.admin-empty-state {
+    -fx-padding: 24px;
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 10px;
+    -fx-text-fill: #796d63;
+    -fx-font-size: 13px;
+}
+
+.admin-report-date {
+    -fx-text-fill: #796d63;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.report-metric-card {
+    -fx-min-width: 180px;
+    -fx-padding: 16px;
+    -fx-background-radius: 12px;
+    -fx-border-radius: 12px;
+    -fx-border-width: 1px;
+}
+
+.report-orders {
+    -fx-background-color: #f5efe7;
+    -fx-border-color: #d9c7b5;
+}
+
+.report-sales {
+    -fx-background-color: #e1ecdf;
+    -fx-border-color: #a9c6a4;
+}
+
+.report-cancelled {
+    -fx-background-color: #fff5f4;
+    -fx-border-color: #dfbaba;
+}
+
+.report-metric-title {
+    -fx-text-fill: #796d63;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.report-metric-value {
+    -fx-text-fill: #30251f;
+    -fx-font-family: "Georgia";
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+}
+
+.report-sales .report-metric-value {
+    -fx-text-fill: #3f6144;
+}
+
+.report-cancelled .report-metric-value {
+    -fx-text-fill: #8c4f4f;
+}
+
+.report-metric-detail {
+    -fx-text-fill: #796d63;
+    -fx-font-size: 10px;
+}
+
+.admin-report-products {
+    -fx-padding: 16px;
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 12px;
+    -fx-border-color: #e1d4c7;
+    -fx-border-radius: 12px;
+}
+
+.admin-report-section-title {
+    -fx-text-fill: #684c37;
+    -fx-font-family: "Georgia";
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+.admin-report-product-row {
+    -fx-padding: 9px 10px;
+    -fx-background-color: #faf7f2;
+    -fx-background-radius: 7px;
+}
+
+.order-total-caption {
+    -fx-text-fill: #493a31;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.order-total {
+    -fx-text-fill: #315c37;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.table-popup {
+    -fx-background-color: #f7faf5;
+}
+
+.table-popup .header-panel {
+    -fx-background-color: #e1ecdf;
+}
+
+.table-popup .header-panel .label {
+    -fx-text-fill: #315c37;
+    -fx-font-family: "Georgia";
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+.table-popup-status {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.table-popup-status.popup-available {
+    -fx-text-fill: #386641;
+}
+
+.table-popup-status.popup-occupied {
+    -fx-text-fill: #684c37;
+}
+
+.table-popup-message {
+    -fx-text-fill: #64806c;
+    -fx-font-size: 12px;
 }
