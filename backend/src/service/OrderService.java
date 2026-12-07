@@ -71,6 +71,8 @@ public class OrderService {
                 orderList, kitchenItemTaskQueue, filePath)) {
             return false;
         }
+        activeKitchenTasksHead = null;
+        activeKitchenTasksTail = null;
         kitchenQueue.clear();
 
         OrderListNode current = orderList.getHead();

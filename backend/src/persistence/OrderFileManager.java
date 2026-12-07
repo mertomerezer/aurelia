@@ -2,10 +2,13 @@ package persistence;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 
 import model.Order;
@@ -17,7 +20,6 @@ import structures.OrderList;
 import structures.OrderListNode;
 import structures.KitchenItemTaskQueue;
 import structures.KitchenItemTaskNode;
-
 public class OrderFileManager {
 
     public boolean saveOrders(
@@ -39,7 +41,10 @@ public class OrderFileManager {
             return false;
         }
 
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
+        try (BufferedWriter writer = new BufferedWriter(
+                new OutputStreamWriter(
+                        new FileOutputStream(filePath),
+                        StandardCharsets.UTF_8))) {
             OrderListNode currentOrderNode = orderList.getHead();
 
             while (currentOrderNode != null) {
@@ -144,7 +149,10 @@ public class OrderFileManager {
             return true;
         }
 
-        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(
+                        new FileInputStream(filePath),
+                        StandardCharsets.UTF_8))) {
             String line;
 
             while ((line = reader.readLine()) != null) {

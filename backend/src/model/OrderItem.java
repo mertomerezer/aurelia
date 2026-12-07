@@ -1,5 +1,7 @@
 package model;
 
+import java.util.PrimitiveIterator;
+
 public class OrderItem {
     private int productId;
     private String productName;
@@ -10,6 +12,7 @@ public class OrderItem {
 
         if (productId <= 0
                 || isBlankName(productName)
+                || containsLineBreak(productName)
                 || quantity <= 0
                 || unitPrice < 0
                 || unitPrice != unitPrice
@@ -44,6 +47,25 @@ public class OrderItem {
         }
 
         return true;
+    }
+
+    private boolean containsLineBreak(String name) {
+        if (name == null) {
+            return false;
+        }
+
+        int index = 0;
+
+        while (index < name.length()) {
+            char character = name.charAt(index);
+
+            if (character == '\n' || character == '\r') {
+                return true;
+            }
+
+            index++;
+        }
+        return false;
     }
 
     public int getProductId() {
