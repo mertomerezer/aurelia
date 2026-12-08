@@ -5,15 +5,25 @@ import model.ProductCategory;
 import persistence.ProductFileManager;
 import structures.ProductLinkedList;
 import structures.ProductNode;
+import java.io.File;
 
 public class ProductService {
 
     private ProductLinkedList productList;
     private ProductFileManager fileManager;
 
+
+    private String lastErrorMessage;
+
     public ProductService() {
         productList = new ProductLinkedList();
         fileManager = new ProductFileManager();
+        lastErrorMessage = "";
+    }
+
+
+    public String getLastErrorMessage() {
+        return lastErrorMessage;
     }
 
 
@@ -108,11 +118,23 @@ public class ProductService {
 
 
     public boolean loadFromFile(String filePath) {
+
+        lastErrorMessage = "";
+
+
+        File productFile = new File(filePath);
+
+        if (!productFile.exists()) {
+            lastErrorMessage = "Ürün dosyası bulunamadı.";
+            return false;
+        }
+
         ProductLinkedList loadedList = fileManager.loadProducts(filePath);
 
 
         if (loadedList == null) {
 
+            lastErrorMessage = "Ürün dosyası okunamadı.";
             return false;
         }
 
@@ -123,7 +145,15 @@ public class ProductService {
 
     public boolean saveToFile(String filePath) {
 
-        return fileManager.saveProducts(productList, filePath);
+        lastErrorMessage = "";
+
+        boolean isSaved = fileManager.saveProducts(productList, filePath);
+
+        if (!isSaved) {
+            lastErrorMessage = "Ürün dosyası kaydedilemedi.";
+        }
+
+        return isSaved;
     }
 
 
@@ -144,6 +174,11 @@ public class ProductService {
 
         if (name.contains(",")) {
             throw new IllegalArgumentException("Ürün adında virgül olamaz.");
+        }
+
+
+        if (name.contains("\n") || name.contains("\r")) {
+            throw new IllegalArgumentException("Ürün adında alt satıra geçiş olamaz.");
         }
 
         if (category == null) {

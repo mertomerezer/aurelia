@@ -8,9 +8,12 @@ import structures.ProductNode;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 
 
 
@@ -30,7 +33,9 @@ public class ProductFileManager {
         }
 
 
-        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(new FileInputStream(filePath), StandardCharsets.UTF_8))) {
             String line;
             int lineNumber = 0;
 
@@ -110,11 +115,20 @@ public class ProductFileManager {
         File parentFolder = productFile.getParentFile();
 
         if (parentFolder != null && !parentFolder.exists()) {
-            parentFolder.mkdirs();
+
+            boolean isFolderCreated = parentFolder.mkdirs();
+
+
+            if (!isFolderCreated) {
+                System.out.println("Klasör oluşturulamadı: " + parentFolder.getPath());
+                return false;
+            }
         }
 
 
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
+
+        try (BufferedWriter writer = new BufferedWriter(
+                new OutputStreamWriter(new FileOutputStream(filePath), StandardCharsets.UTF_8))) {
             ProductNode temp = productList.getHead();
 
 
