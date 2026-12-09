@@ -7,6 +7,7 @@ import model.User;
 import persistence.PasswordHasher;
 import persistence.UserFileStore;
 import structures.UserLinkedList;
+import structures.UserNode;
 
 import java.io.IOException;
 
@@ -195,5 +196,30 @@ public class AuthService {
 
     private boolean isBlank(String value) {
         return value == null || value.trim().isEmpty();
+    }
+    public UserSummary[] listUsers() {
+        if (!isAllowed(Operation.USER_MANAGEMENT)) {
+            throw new SecurityException("Kullanıcı listesini görüntüleme yetkiniz yok.");
+        }
+
+        UserSummary[] result = new UserSummary[users.size()];
+        UserNode current = users.getHead();
+        int index = 0;
+
+        while (current != null) {
+            User user = current.getUser();
+
+            result[index] = new UserSummary(
+                    user.getUserId(),
+                    user.getUsername(),
+                    user.getDisplayName(),
+                    user.getRole()
+            );
+
+            index++;
+            current = current.getNext();
+        }
+
+        return result;
     }
 }

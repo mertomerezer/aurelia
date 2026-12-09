@@ -119,5 +119,16 @@ public class UserLinkedList {
     private boolean isBlank(String value) {
         return value == null || value.trim().isEmpty();
     }
+    public int size() {
+        int count = 0;
+        UserNode current = head;
+
+        while (current != null) {
+            count++;
+            current = current.getNext();
+        }
+
+        return count;
+    }
 
 }
