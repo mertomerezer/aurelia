@@ -10,6 +10,10 @@ public class UserLinkedList {
         this.head = null;
     }
 
+    public boolean isEmpty() {
+        return head == null;
+    }
+
 
     public boolean addUser(User user) {
         

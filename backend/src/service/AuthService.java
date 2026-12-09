@@ -1,25 +1,72 @@
 package service;
 
-import model.User;
-import structures.UserLinkedList;
 import auth.PermissionPolicy;
 import model.Operation;
-import persistence.PasswordHasher;
 import model.Role;
+import model.User;
+import persistence.PasswordHasher;
+import persistence.UserFileStore;
+import structures.UserLinkedList;
+
+import java.io.IOException;
+
 public class AuthService {
     private final UserLinkedList users;
+    private final UserFileStore userFileStore;
+    private final UserFileStore.LoadReport loadReport;
     private User currentUser;
 
-
-    public AuthService(UserLinkedList users) {
-        if (users == null) {
-            throw new IllegalArgumentException("Kullanıcı listesi null olamaz.");
+    public AuthService(UserLinkedList users, UserFileStore userFileStore)
+            throws IOException {
+        if (users == null || userFileStore == null) {
+            throw new IllegalArgumentException(
+                    "Kullanıcı listesi ve dosya servisi gerekli."
+            );
         }
 
         this.users = users;
+        this.userFileStore = userFileStore;
+        this.loadReport = userFileStore.loadInto(users);
     }
 
-    public boolean addUser(User user) {
+    public UserFileStore.LoadReport getLoadReport() {
+        return loadReport;
+    }
+
+    public boolean createFirstAdmin(User user) throws IOException {
+        if (user == null
+                || !users.isEmpty()
+                || !loadReport.getErrors().isEmpty()
+                || user.getUserId() <= 0
+                || isBlank(user.getUsername())
+                || isBlank(user.getDisplayName())
+                || isBlank(user.getPassword())
+                || user.getRole() != Role.ADMIN) {
+            return false;
+        }
+
+        User admin = new User(
+                user.getUserId(),
+                user.getUsername().trim(),
+                user.getDisplayName().trim(),
+                PasswordHasher.hash(user.getPassword()),
+                Role.ADMIN
+        );
+
+        if (!users.addUser(admin)) {
+            return false;
+        }
+
+        try {
+            userFileStore.save(users);
+            return true;
+        } catch (IOException e) {
+            users.removeByUserId(admin.getUserId());
+            throw e;
+        }
+    }
+
+    public boolean addUser(User user) throws IOException {
         if (!isAllowed(Operation.USER_MANAGEMENT)) {
             return false;
         }
@@ -33,21 +80,26 @@ public class AuthService {
             return false;
         }
 
-        String username = user.getUsername().trim();
-        String displayName = user.getDisplayName().trim();
-        String hashedPassword = PasswordHasher.hash(user.getPassword());
-
         User storedUser = new User(
                 user.getUserId(),
-                username,
-                displayName,
-                hashedPassword,
+                user.getUsername().trim(),
+                user.getDisplayName().trim(),
+                PasswordHasher.hash(user.getPassword()),
                 user.getRole()
         );
 
-        return users.addUser(storedUser);
-    }
+        if (!users.addUser(storedUser)) {
+            return false;
+        }
 
+        try {
+            userFileStore.save(users);
+            return true;
+        } catch (IOException e) {
+            users.removeByUserId(storedUser.getUserId());
+            throw e;
+        }
+    }
 
     public AuthResult login(String username, String password) {
         currentUser = null;
@@ -70,7 +122,26 @@ public class AuthService {
         return AuthResult.SUCCESS;
     }
 
-    public boolean updateUserRole(int userId, Role newRole) {
+    public void logout() {
+        currentUser = null;
+    }
+
+    public User getCurrentUser() {
+        return currentUser;
+    }
+
+    public String getCurrentUserDisplayName() {
+        return currentUser == null ? null : currentUser.getDisplayName();
+    }
+
+    public String getCurrentUserRoleName() {
+        return currentUser == null || currentUser.getRole() == null
+                ? null
+                : currentUser.getRole().name();
+    }
+
+    public boolean updateUserRole(int userId, Role newRole)
+            throws IOException {
         if (!isAllowed(Operation.USER_MANAGEMENT)
                 || userId <= 0
                 || newRole == null) {
@@ -82,44 +153,47 @@ public class AuthService {
             return false;
         }
 
+        Role oldRole = user.getRole();
         user.setRole(newRole);
-        return true;
+
+        try {
+            userFileStore.save(users);
+            return true;
+        } catch (IOException e) {
+            user.setRole(oldRole);
+            throw e;
+        }
     }
 
-    public boolean deleteUser(int userId) {
+    public boolean deleteUser(int userId) throws IOException {
         if (!isAllowed(Operation.USER_MANAGEMENT) || userId <= 0) {
             return false;
         }
 
-        return users.removeByUserId(userId);
+        User user = users.findByUserId(userId);
+        if (user == null || !users.removeByUserId(userId)) {
+            return false;
+        }
+
+        try {
+            userFileStore.save(users);
+        } catch (IOException e) {
+            users.addUser(user);
+            throw e;
+        }
+
+        if (currentUser != null && currentUser.getUserId() == userId) {
+            logout();
+        }
+
+        return true;
     }
 
-
-    public void logout() {
-        currentUser = null;
+    public boolean isAllowed(Operation operation) {
+        return PermissionPolicy.isAllowed(currentUser, operation);
     }
-
-
-    public User getCurrentUser() {
-        return currentUser;
-    }
-
-
-    public String getCurrentUserDisplayName() {
-        return currentUser == null ? null : currentUser.getDisplayName();
-    }
-
-
-    public String getCurrentUserRoleName() {
-        return currentUser == null || currentUser.getRole() == null ? null : currentUser.getRole().name();
-    }
-
 
     private boolean isBlank(String value) {
         return value == null || value.trim().isEmpty();
-    }
-
-    public boolean isAllowed(Operation operation){
-        return PermissionPolicy.isAllowed(currentUser, operation);
     }
 }
