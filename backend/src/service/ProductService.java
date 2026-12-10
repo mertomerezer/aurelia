@@ -124,9 +124,10 @@ public class ProductService {
 
         File productFile = new File(filePath);
 
+       
         if (!productFile.exists()) {
-            lastErrorMessage = "Ürün dosyası bulunamadı.";
-            return false;
+            productList = new ProductLinkedList();
+            return true;
         }
 
         ProductLinkedList loadedList = fileManager.loadProducts(filePath);
