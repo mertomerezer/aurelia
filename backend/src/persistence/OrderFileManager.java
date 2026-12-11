@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import model.Order;
 import model.OrderItem;
 import model.OrderStatus;
+import model.OrderItemStatus;
 import model.KitchenItemTask;
 import structures.OrderItemNode;
 import structures.OrderList;
@@ -65,10 +66,12 @@ public class OrderFileManager {
 
                     writer.write("ITEM|"
                             + order.getOrderId() + "|"
+                            + item.getItemId() + "|"
                             + item.getProductId() + "|"
                             + escapeField(item.getProductName()) + "|"
                             + item.getQuantity() + "|"
-                            + item.getUnitPrice());
+                            + item.getUnitPrice() + "|"
+                            + item.getStatus().name());
                     writer.newLine();
 
                     currentItemNode = currentItemNode.getNext();
@@ -187,15 +190,17 @@ public class OrderFileManager {
                     }
 
                 } else if (parts[0].equals("ITEM")) {
-                    if (parts.length != 6) {
+                    if (parts.length != 6 && parts.length != 8) {
                         return false;
                     }
 
                     int orderId = Integer.parseInt(parts[1]);
-                    int productId = Integer.parseInt(parts[2]);
-                    String productName = parts[3];
-                    int quantity = Integer.parseInt(parts[4]);
-                    double unitPrice = Double.parseDouble(parts[5]);
+                    int itemId = parts.length == 8 ? Integer.parseInt(parts[2]) : 0;
+                    int productOffset = parts.length == 8 ? 1 : 0;
+                    int productId = Integer.parseInt(parts[2 + productOffset]);
+                    String productName = parts[3 + productOffset];
+                    int quantity = Integer.parseInt(parts[4 + productOffset]);
+                    double unitPrice = Double.parseDouble(parts[5 + productOffset]);
 
                     Order order = loadedOrderList.findOrderById(orderId);
 
@@ -203,12 +208,10 @@ public class OrderFileManager {
                         return false;
                     }
 
-                    OrderItem item = new OrderItem(
-                            productId,
-                            productName,
-                            quantity,
-                            unitPrice
-                    );
+                    OrderItemStatus itemStatus = parts.length == 8
+                            ? OrderItemStatus.valueOf(parts[7])
+                            : statusFromOrder(order.getStatus());
+                    OrderItem item = new OrderItem(itemId, productId, productName, quantity, unitPrice, itemStatus);
 
                     if (!order.addItem(item)) {
                         return false;
@@ -283,7 +286,7 @@ public class OrderFileManager {
     }
 
     private String[] splitEscapedFields(String line) {
-        String[] fields = new String[6];
+        String[] fields = new String[8];
         String value = "";
         int fieldIndex = 0;
         int index = 0;
@@ -306,7 +309,7 @@ public class OrderFileManager {
 
                 value += escapedCharacter;
             } else if (character == '|') {
-                if (fieldIndex >= 5) {
+                if (fieldIndex >= fields.length - 1) {
                     return null;
                 }
 
@@ -320,11 +323,23 @@ public class OrderFileManager {
             index++;
         }
 
-        if (fieldIndex != 5) {
+        if (fieldIndex < 1) {
             return null;
         }
 
         fields[fieldIndex] = value;
-        return fields;
+        String[] result = new String[fieldIndex + 1];
+        System.arraycopy(fields, 0, result, 0, result.length);
+        return result;
+    }
+
+    private OrderItemStatus statusFromOrder(OrderStatus status) {
+        return switch (status) {
+            case PREPARING -> OrderItemStatus.PREPARING;
+            case READY -> OrderItemStatus.READY;
+            case DELIVERED -> OrderItemStatus.DELIVERED;
+            case CANCELLED -> OrderItemStatus.CANCELLED;
+            default -> OrderItemStatus.NEW;
+        };
     }
 }

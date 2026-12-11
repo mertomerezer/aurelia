@@ -1,12 +1,19 @@
 package model;
 
 public class OrderItem {
+    private int itemId;
     private int productId;
     private String productName;
     private int quantity;
     private double unitPrice;
+    private OrderItemStatus status;
 
     public OrderItem(int productId, String productName, int quantity, double unitPrice) {
+        this(0, productId, productName, quantity, unitPrice, OrderItemStatus.NEW);
+    }
+
+    public OrderItem(int itemId, int productId, String productName, int quantity,
+                     double unitPrice, OrderItemStatus status) {
 
         if (productId <= 0
                 || isBlankName(productName)
@@ -20,10 +27,17 @@ public class OrderItem {
         }
 
         this.quantity = quantity;
+        this.itemId = itemId;
         this.productId = productId;
         this.productName = productName;
         this.unitPrice = unitPrice;
+        this.status = status == null ? OrderItemStatus.NEW : status;
     }
+
+    public int getItemId() { return itemId; }
+    public void setItemId(int itemId) { this.itemId = itemId; }
+    public OrderItemStatus getStatus() { return status; }
+    public void setStatus(OrderItemStatus status) { this.status = status; }
 
     private boolean isBlankName(String name) {
         if (name == null) {
