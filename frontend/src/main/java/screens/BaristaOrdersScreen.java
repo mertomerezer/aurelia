@@ -19,8 +19,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.time.format.DateTimeFormatter;
-import java.util.Comparator;
-import java.util.List;
 import java.util.Objects;
 
 /** Baristanın uygulama içi siparişleri masa bazında takip edeceği ekran. */
@@ -28,13 +26,13 @@ public class BaristaOrdersScreen extends BorderPane {
 
     private static final String ALL = "Tümü";
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
-    private static final List<OrderStore.Status> STATUSES = List.of(
+    private static final OrderStore.Status[] STATUSES = {
             OrderStore.Status.NEW,
             OrderStore.Status.PREPARING,
             OrderStore.Status.READY,
             OrderStore.Status.DELIVERED,
             OrderStore.Status.CANCELLED
-    );
+    };
 
     private final OrderStore orderStore;
     private final FlowPane ticketGrid = new FlowPane();
@@ -132,7 +130,7 @@ public class BaristaOrdersScreen extends BorderPane {
         filters.setAlignment(Pos.CENTER);
         filters.getStyleClass().add("barista-filters");
         addFilter(filters, ALL);
-        STATUSES.forEach(status -> addFilter(filters, status.label()));
+        for (OrderStore.Status status : STATUSES) addFilter(filters, status.label());
         return filters;
     }
 
@@ -161,53 +159,72 @@ public class BaristaOrdersScreen extends BorderPane {
 
     private void renderTickets() {
         ticketGrid.getChildren().clear();
-        List<OrderStore.TableSnapshot> orders = orderStore.getTableOrders();
+        OrderStore.TableSnapshot[] orders = orderStore.getTableOrders();
         updateQueueCounts(orders);
-        List<OrderStore.TableSnapshot> visibleOrders = orders.stream()
-                .filter(order -> selectedFilter.equals(ALL)
-                        || order.items().stream().anyMatch(item -> item.status().label().equals(selectedFilter)))
-                .sorted(Comparator
-                        .comparingInt(this::orderPriority)
-                        .thenComparing(OrderStore.TableSnapshot::lastOrderAt))
-                .toList();
+        OrderStore.TableSnapshot[] visibleOrders = new OrderStore.TableSnapshot[orders.length];
+        int visibleCount = 0;
+        for (OrderStore.TableSnapshot order : orders) {
+            boolean matches = selectedFilter.equals(ALL);
+            for (OrderStore.ItemSnapshot item : order.items()) {
+                if (item.status().label().equals(selectedFilter)) matches = true;
+            }
+            if (matches) visibleOrders[visibleCount++] = order;
+        }
+        // Small in-place insertion sort: priority first, then older ticket time.
+        for (int i = 1; i < visibleCount; i++) {
+            OrderStore.TableSnapshot value = visibleOrders[i];
+            int j = i - 1;
+            while (j >= 0 && compareOrders(visibleOrders[j], value) > 0) {
+                visibleOrders[j + 1] = visibleOrders[j];
+                j--;
+            }
+            visibleOrders[j + 1] = value;
+        }
 
-        if (visibleOrders.isEmpty()) {
-            Label empty = new Label(orders.isEmpty()
+        if (visibleCount == 0) {
+            Label empty = new Label(orders.length == 0
                     ? "Henüz sipariş yok. Garson sipariş gönderdiğinde burada görünecek."
                     : "Bu durumda gösterilecek ürün yok.");
             empty.getStyleClass().add("barista-no-tickets");
             ticketGrid.getChildren().add(empty);
             return;
         }
-        visibleOrders.stream().map(this::createTicketCard).forEach(ticketGrid.getChildren()::add);
+        for (int i = 0; i < visibleCount; i++) ticketGrid.getChildren().add(createTicketCard(visibleOrders[i]));
     }
 
     private int orderPriority(OrderStore.TableSnapshot order) {
-        return order.items().stream()
-                .filter(item -> selectedFilter.equals(ALL) || item.status().label().equals(selectedFilter))
-                .mapToInt(item -> switch (item.status()) {
-                    case NEW -> 0;
-                    case PREPARING -> 1;
-                    case READY -> 2;
-                    case DELIVERED -> 3;
-                    case CANCELLED -> 4;
-                })
-                .min()
-                .orElse(Integer.MAX_VALUE);
+        int priority = Integer.MAX_VALUE;
+        for (OrderStore.ItemSnapshot item : order.items()) {
+            if (selectedFilter.equals(ALL) || item.status().label().equals(selectedFilter)) {
+                int itemPriority = switch (item.status()) {
+                    case NEW -> 0; case PREPARING -> 1; case READY -> 2;
+                    case DELIVERED -> 3; case CANCELLED -> 4;
+                };
+                if (itemPriority < priority) priority = itemPriority;
+            }
+        }
+        return priority;
     }
 
-    private void updateQueueCounts(List<OrderStore.TableSnapshot> orders) {
+    private int compareOrders(OrderStore.TableSnapshot left, OrderStore.TableSnapshot right) {
+        int priorityComparison = Integer.compare(orderPriority(left), orderPriority(right));
+        return priorityComparison != 0 ? priorityComparison : left.lastOrderAt().compareTo(right.lastOrderAt());
+    }
+
+    private void updateQueueCounts(OrderStore.TableSnapshot[] orders) {
         newCount.setText(Integer.toString(countUnits(orders, OrderStore.Status.NEW)));
         preparingCount.setText(Integer.toString(countUnits(orders, OrderStore.Status.PREPARING)));
         readyCount.setText(Integer.toString(countUnits(orders, OrderStore.Status.READY)));
     }
 
-    private int countUnits(List<OrderStore.TableSnapshot> orders, OrderStore.Status status) {
-        return orders.stream()
-                .flatMap(order -> order.items().stream())
-                .filter(item -> item.status() == status)
-                .mapToInt(OrderStore.ItemSnapshot::quantity)
-                .sum();
+    private int countUnits(OrderStore.TableSnapshot[] orders, OrderStore.Status status) {
+        int count = 0;
+        for (OrderStore.TableSnapshot order : orders) {
+            for (OrderStore.ItemSnapshot item : order.items()) {
+                if (item.status() == status) count += item.quantity();
+            }
+        }
+        return count;
     }
 
     private StackPane createTicketCard(OrderStore.TableSnapshot order) {

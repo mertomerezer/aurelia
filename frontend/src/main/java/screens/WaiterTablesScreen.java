@@ -7,10 +7,14 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.Group;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Line;
+import javafx.scene.shape.Rectangle;
 import model.CafeTable;
 import service.TableService;
 
@@ -162,20 +166,25 @@ public class WaiterTablesScreen extends VBox {
         int tableNumber = table.getTableNumber();
         boolean occupied = table.isOccupied();
 
+        Label tableIcon = new Label();
+        tableIcon.setGraphic(createTableIcon());
         Label number = new Label("Masa " + tableNumber);
         number.getStyleClass().add("table-card-number");
+        HBox nameRow = new HBox(7, tableIcon, number);
+        nameRow.setAlignment(Pos.CENTER_LEFT);
         Label status = new Label(occupied ? "Dolu" : "Boş");
         status.getStyleClass().add("table-card-status");
 
-        VBox card = new VBox(7, number, status);
+        VBox card = new VBox(7, nameRow, status);
         if (occupied) {
-            int pendingQuantity = orderStore.getTableOrders().stream()
-                    .filter(order -> order.tableNumber() == tableNumber)
-                    .flatMap(order -> order.items().stream())
-                    .filter(item -> item.status() != OrderStore.Status.DELIVERED
-                            && item.status() != OrderStore.Status.CANCELLED)
-                    .mapToInt(OrderStore.ItemSnapshot::quantity)
-                    .sum();
+            int pendingQuantity = 0;
+            for (OrderStore.TableSnapshot order : orderStore.getOpenTableOrders()) {
+                if (order.tableNumber() != tableNumber) continue;
+                for (OrderStore.ItemSnapshot item : order.items()) {
+                    if (item.status() != OrderStore.Status.DELIVERED
+                            && item.status() != OrderStore.Status.CANCELLED) pendingQuantity += item.quantity();
+                }
+            }
 
             Label pending = new Label(pendingQuantity == 0
                     ? "Bekleyen sipariş yok"
@@ -193,6 +202,27 @@ public class WaiterTablesScreen extends VBox {
         }
         card.setOnMouseClicked(event -> selectTable(tableNumber));
         return card;
+    }
+
+    private Group createTableIcon() {
+        Color outline = Color.web("#68432F");
+        Rectangle tabletop = new Rectangle(2, 3, 22, 6);
+        tabletop.setArcWidth(3);
+        tabletop.setArcHeight(3);
+        tabletop.setFill(Color.web("#C6A486"));
+        tabletop.setStroke(outline);
+        tabletop.setStrokeWidth(1.4);
+
+        Line leftFrontLeg = new Line(6, 9, 5, 21);
+        Line rightFrontLeg = new Line(20, 9, 21, 21);
+        Line leftBackLeg = new Line(9, 9, 9, 19);
+        Line rightBackLeg = new Line(17, 9, 17, 19);
+        for (Line leg : new Line[]{leftFrontLeg, rightFrontLeg, leftBackLeg, rightBackLeg}) {
+            leg.setStroke(outline);
+            leg.setStrokeWidth(2);
+            leg.setStrokeLineCap(javafx.scene.shape.StrokeLineCap.ROUND);
+        }
+        return new Group(tabletop, leftFrontLeg, rightFrontLeg, leftBackLeg, rightBackLeg);
     }
 
     private void selectTable(int tableNumber) {
@@ -229,49 +259,59 @@ public class WaiterTablesScreen extends VBox {
 
     private void updateTableOrders() {
         tableOrdersList.getChildren().clear();
-        OrderStore.TableSnapshot tableOrder = orderStore.getTableOrders().stream()
-                .filter(order -> order.tableNumber() == selectedTableNumber)
-                .findFirst()
-                .orElse(null);
-
-        if (tableOrder == null) {
+        CafeTable selectedTable = tableService.findByTableNumber(selectedTableNumber);
+        if (selectedTable == null || !selectedTable.isOccupied()) {
             tableOrdersSection.setVisible(false);
             tableOrdersSection.setManaged(false);
             return;
         }
 
-        for (OrderStore.ItemSnapshot item : tableOrder.items()) {
-            Label product = new Label(item.quantity() + " × " + item.productName());
-            product.getStyleClass().add("ready-order-product");
-            product.setWrapText(true);
-            HBox.setHgrow(product, Priority.ALWAYS);
-
-            Label status = new Label(item.status().label());
-            status.getStyleClass().addAll("ticket-status", statusStyle(item.status()));
-            HBox itemHeading = new HBox(7, product, status);
-            itemHeading.setAlignment(Pos.CENTER_LEFT);
-
-            VBox orderRow = new VBox(5, itemHeading);
-            orderRow.getStyleClass().add("ready-order-row");
-            if (item.status() == OrderStore.Status.READY) {
-                Button deliveredButton = new Button("Teslim edildi");
-                deliveredButton.getStyleClass().add("delivery-confirm-button");
-                deliveredButton.setOnAction(event -> {
-                    if (orderStore.markItemDelivered(selectedTableNumber, item.id())) {
-                        actionMessage.setText(item.productName() + " teslim edildi olarak işaretlendi.");
-                        updateSelectedTablePanel();
-                    }
-                });
-                HBox deliveryAction = new HBox(deliveredButton);
-                deliveryAction.setAlignment(Pos.CENTER_RIGHT);
-                orderRow.getChildren().add(deliveryAction);
+        int displayedItemCount = 0;
+        for (OrderStore.TableSnapshot tableOrder : orderStore.getTableOrders()) {
+            if (tableOrder.tableNumber() == selectedTableNumber) {
+                for (OrderStore.ItemSnapshot item : tableOrder.items()) {
+                    tableOrdersList.getChildren().add(createTableOrderRow(item));
+                    displayedItemCount++;
+                }
             }
-            tableOrdersList.getChildren().add(orderRow);
         }
 
-        boolean hasItems = !tableOrdersList.getChildren().isEmpty();
-        tableOrdersSection.setVisible(hasItems);
-        tableOrdersSection.setManaged(hasItems);
+        if (displayedItemCount == 0) {
+            Label empty = new Label("Bu masada henüz sipariş yok.");
+            empty.getStyleClass().add("order-empty-cart");
+            tableOrdersList.getChildren().add(empty);
+        }
+        tableOrdersSection.setVisible(true);
+        tableOrdersSection.setManaged(true);
+    }
+
+    private VBox createTableOrderRow(OrderStore.ItemSnapshot item) {
+        Label product = new Label(item.quantity() + " × " + item.productName());
+        product.getStyleClass().add("ready-order-product");
+        product.setWrapText(true);
+        HBox.setHgrow(product, Priority.ALWAYS);
+
+        Label status = new Label(item.status().label());
+        status.getStyleClass().addAll("ticket-status", statusStyle(item.status()));
+        HBox itemHeading = new HBox(7, product, status);
+        itemHeading.setAlignment(Pos.CENTER_LEFT);
+
+        VBox orderRow = new VBox(5, itemHeading);
+        orderRow.getStyleClass().add("ready-order-row");
+        if (item.status() == OrderStore.Status.READY) {
+            Button deliveredButton = new Button("Teslim edildi");
+            deliveredButton.getStyleClass().add("delivery-confirm-button");
+            deliveredButton.setOnAction(event -> {
+                if (orderStore.markItemDelivered(selectedTableNumber, item.id())) {
+                    actionMessage.setText(item.productName() + " teslim edildi olarak işaretlendi.");
+                    updateSelectedTablePanel();
+                }
+            });
+            HBox deliveryAction = new HBox(deliveredButton);
+            deliveryAction.setAlignment(Pos.CENTER_RIGHT);
+            orderRow.getChildren().add(deliveryAction);
+        }
+        return orderRow;
     }
 
     private String statusStyle(OrderStore.Status status) {

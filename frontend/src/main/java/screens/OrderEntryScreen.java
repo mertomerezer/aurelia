@@ -20,9 +20,6 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.shape.Line;
 
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 
@@ -48,7 +45,15 @@ public class OrderEntryScreen extends BorderPane {
     private boolean paymentReceived;
     private ScrollPane accountScroll;
     private ScrollPane cartScroll;
-    private final Map<MenuProduct, Integer> cart = new LinkedHashMap<>();
+    private CartNode cartHead;
+    private int cartSize;
+
+    private static final class CartNode {
+        private final MenuProduct product;
+        private int quantity;
+        private CartNode next;
+        private CartNode(MenuProduct product, int quantity) { this.product = product; this.quantity = quantity; }
+    }
 
     public OrderEntryScreen(
             int tableNumber,
@@ -105,11 +110,12 @@ public class OrderEntryScreen extends BorderPane {
         productSearch.getStyleClass().add("product-search");
         productSearch.textProperty().addListener((observable, oldValue, newValue) -> renderProducts());
 
-        HBox categories = new HBox(8,
+        FlowPane categories = new FlowPane(8, 8,
                 categoryButton("Tümü"),
                 categoryButton("Sıcak içecek"),
                 categoryButton("Soğuk içecek"),
-                categoryButton("Tatlı")
+                categoryButton("Tatlı"),
+                categoryButton("Atıştırmalıklar")
         );
 
         productGrid.setHgap(12);
@@ -234,7 +240,7 @@ public class OrderEntryScreen extends BorderPane {
         addButton.getStyleClass().add("secondary-button");
         addButton.setMaxWidth(Double.MAX_VALUE);
         addButton.setOnAction(event -> {
-            cart.merge(product, 1, Integer::sum);
+            setCartQuantity(product, cartQuantity(product) + 1);
             renderCart();
         });
 
@@ -251,13 +257,13 @@ public class OrderEntryScreen extends BorderPane {
         String searchTerm = productSearch.getText() == null
                 ? ""
                 : productSearch.getText().trim().toLowerCase(java.util.Locale.forLanguageTag("tr-TR"));
-        menuStore.getAvailableProducts().stream()
-                .filter(product -> selectedCategory.equals("Tümü") || product.category().equals(selectedCategory))
-                .filter(product -> searchTerm.isEmpty()
-                        || product.name().toLowerCase(java.util.Locale.forLanguageTag("tr-TR")).contains(searchTerm)
-                        || product.category().toLowerCase(java.util.Locale.forLanguageTag("tr-TR")).contains(searchTerm))
-                .map(this::createProductCard)
-                .forEach(productGrid.getChildren()::add);
+        for (MenuProduct product : menuStore.getAvailableProducts()) {
+            boolean categoryMatches = selectedCategory.equals("Tümü") || product.category().equals(selectedCategory);
+            boolean searchMatches = searchTerm.isEmpty()
+                    || product.name().toLowerCase(java.util.Locale.forLanguageTag("tr-TR")).contains(searchTerm)
+                    || product.category().toLowerCase(java.util.Locale.forLanguageTag("tr-TR")).contains(searchTerm);
+            if (categoryMatches && searchMatches) productGrid.getChildren().add(createProductCard(product));
+        }
         if (productGrid.getChildren().isEmpty()) {
             Label noResults = new Label("Aramanla eşleşen ürün bulunamadı.");
             noResults.getStyleClass().add("order-empty-cart");
@@ -267,15 +273,22 @@ public class OrderEntryScreen extends BorderPane {
 
     private void renderCart() {
         cartItems.getChildren().clear();
-        if (cart.isEmpty()) {
+        if (cartHead == null) {
             cartItems.getChildren().add(emptyCartLabel);
         } else {
-            cart.forEach((product, quantity) -> cartItems.getChildren().add(createCartRow(product, quantity)));
+            CartNode node = cartHead;
+            while (node != null) {
+                cartItems.getChildren().add(createCartRow(node.product, node.quantity));
+                node = node.next;
+            }
         }
 
-        double total = cart.entrySet().stream()
-                .mapToDouble(entry -> entry.getKey().price() * entry.getValue())
-                .sum();
+        double total = 0;
+        CartNode node = cartHead;
+        while (node != null) {
+            total += node.product.price() * node.quantity;
+            node = node.next;
+        }
         totalLabel.setText(formatPrice(total));
         renderAccountItems();
         updateAccountTotal();
@@ -283,19 +296,23 @@ public class OrderEntryScreen extends BorderPane {
 
     private void renderAccountItems() {
         accountItems.getChildren().clear();
-        OrderStore.TableSnapshot tableOrder = orderStore.getTableOrders().stream()
-                .filter(order -> order.tableNumber() == tableNumber)
-                .findFirst()
-                .orElse(null);
-
-        if (tableOrder == null || tableOrder.items().isEmpty()) {
+        int itemCount = 0;
+        for (OrderStore.TableSnapshot tableOrder : orderStore.getTableOrders()) {
+            if (tableOrder.tableNumber() == tableNumber) {
+                for (OrderStore.ItemSnapshot item : tableOrder.items()) {
+                    accountItems.getChildren().add(createAccountItemRow(item));
+                    itemCount++;
+                }
+            }
+        }
+        if (itemCount == 0) {
             Label empty = new Label("Henüz gönderilmiş sipariş yok.");
             empty.getStyleClass().add("order-empty-cart");
             accountItems.getChildren().add(empty);
-            return;
         }
+    }
 
-        tableOrder.items().forEach(item -> {
+    private HBox createAccountItemRow(OrderStore.ItemSnapshot item) {
             Label name = new Label(item.quantity() + " × " + item.productName());
             name.getStyleClass().add("cart-item-name");
             name.setWrapText(true);
@@ -338,8 +355,7 @@ public class OrderEntryScreen extends BorderPane {
             if (item.status() == OrderStore.Status.CANCELLED) {
                 row.getStyleClass().add("cancelled-order-row");
             }
-            accountItems.getChildren().add(row);
-        });
+            return row;
     }
 
     private HBox createCartRow(MenuProduct product, int quantity) {
@@ -352,9 +368,9 @@ public class OrderEntryScreen extends BorderPane {
         minusButton.getStyleClass().add("quantity-button");
         minusButton.setOnAction(event -> {
             if (quantity <= 1) {
-                cart.remove(product);
+                setCartQuantity(product, 0);
             } else {
-                cart.put(product, quantity - 1);
+                setCartQuantity(product, quantity - 1);
             }
             renderCart();
         });
@@ -364,7 +380,7 @@ public class OrderEntryScreen extends BorderPane {
         Button plusButton = new Button("+");
         plusButton.getStyleClass().add("quantity-button");
         plusButton.setOnAction(event -> {
-            cart.put(product, quantity + 1);
+            setCartQuantity(product, quantity + 1);
             renderCart();
         });
 
@@ -380,18 +396,29 @@ public class OrderEntryScreen extends BorderPane {
     }
 
     private void submitOrder() {
-        if (cart.isEmpty()) {
+        if (cartHead == null) {
             return;
         }
 
-        List<OrderStore.ProductEntry> submittedItems = cart.entrySet().stream()
-                .map(entry -> new OrderStore.ProductEntry(
-                        entry.getKey().name(), entry.getValue(), entry.getKey().price()
-                ))
-                .toList();
-        orderStore.submitOrder(tableNumber, submittedItems);
-        int productLineCount = cart.size();
-        cart.clear();
+        OrderStore.ProductEntry[] submittedItems = new OrderStore.ProductEntry[cartSize];
+        int productIndex = 0;
+        CartNode cartNode = cartHead;
+        while (cartNode != null) {
+            submittedItems[productIndex++] = new OrderStore.ProductEntry(
+                    cartNode.product.id(), cartNode.product.name(), cartNode.quantity, cartNode.product.price());
+            cartNode = cartNode.next;
+        }
+        if (!orderStore.submitOrder(tableNumber, submittedItems)) {
+            Alert error = new Alert(Alert.AlertType.ERROR);
+            error.setTitle("Sipariş kaydedilemedi");
+            error.setHeaderText("Sipariş mutfak kuyruğuna eklenemedi.");
+            error.setContentText("Sipariş dosyasını kontrol edip tekrar dene.");
+            error.showAndWait();
+            return;
+        }
+        int productLineCount = cartSize;
+        cartHead = null;
+        cartSize = 0;
         renderCart();
 
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
@@ -402,25 +429,15 @@ public class OrderEntryScreen extends BorderPane {
     }
 
     private void updateAccountTotal() {
-        List<OrderStore.ItemSnapshot> existingItems = orderStore.getTableOrders().stream()
-                .filter(order -> order.tableNumber() == tableNumber)
-                .flatMap(order -> order.items().stream())
-                .toList();
-        double previousOrderTotal = existingItems.stream()
-                .filter(item -> item.status() != OrderStore.Status.CANCELLED)
-                .mapToDouble(item -> item.unitPrice() * item.quantity())
-                .sum();
-        double newCartTotal = cart.entrySet().stream()
-                .mapToDouble(entry -> entry.getKey().price() * entry.getValue())
-                .sum();
+        OrderStore.ItemSnapshot[] existingItems = getExistingItems();
+        double previousOrderTotal = totalOfNonCancelled(existingItems);
+        double newCartTotal = cartTotal();
         double accountTotal = previousOrderTotal + newCartTotal;
-        boolean allExistingItemsDelivered = existingItems.stream()
-                .allMatch(item -> item.status() == OrderStore.Status.DELIVERED
-                        || item.status() == OrderStore.Status.CANCELLED);
+        boolean allExistingItemsDelivered = areAllItemsClosed(existingItems);
         accountTotalLabel.setText(formatPrice(accountTotal));
-        paymentButton.setDisable(!occupiedTable || accountTotal <= 0 || !cart.isEmpty()
+        paymentButton.setDisable(!occupiedTable || accountTotal <= 0 || cartHead != null
                 || !allExistingItemsDelivered || paymentReceived);
-        boolean noOrdersOnTable = existingItems.isEmpty() && cart.isEmpty();
+        boolean noOrdersOnTable = existingItems.length == 0 && cartHead == null;
         releaseTableButton.setDisable(!paymentReceived && !(occupiedTable && noOrdersOnTable));
     }
 
@@ -434,21 +451,90 @@ public class OrderEntryScreen extends BorderPane {
         };
     }
 
+    private OrderStore.ItemSnapshot[] getExistingItems() {
+        int itemCount = 0;
+        for (OrderStore.TableSnapshot order : orderStore.getTableOrders()) {
+            if (order.tableNumber() != tableNumber) continue;
+            itemCount += order.items().length;
+        }
+        OrderStore.ItemSnapshot[] items = new OrderStore.ItemSnapshot[itemCount];
+        int itemIndex = 0;
+        for (OrderStore.TableSnapshot order : orderStore.getTableOrders()) {
+            if (order.tableNumber() != tableNumber) continue;
+            for (OrderStore.ItemSnapshot item : order.items()) items[itemIndex++] = item;
+        }
+        return items;
+    }
+
+    private double totalOfNonCancelled(OrderStore.ItemSnapshot[] items) {
+        double total = 0;
+        for (OrderStore.ItemSnapshot item : items) {
+            if (item.status() != OrderStore.Status.CANCELLED) {
+                total += item.unitPrice() * item.quantity();
+            }
+        }
+        return total;
+    }
+
+    private boolean areAllItemsClosed(OrderStore.ItemSnapshot[] items) {
+        for (OrderStore.ItemSnapshot item : items) {
+            if (item.status() != OrderStore.Status.DELIVERED
+                    && item.status() != OrderStore.Status.CANCELLED) return false;
+        }
+        return true;
+    }
+
+    private int cartQuantity(MenuProduct product) {
+        CartNode node = cartHead;
+        while (node != null) {
+            if (node.product.id() == product.id()) return node.quantity;
+            node = node.next;
+        }
+        return 0;
+    }
+
+    private void setCartQuantity(MenuProduct product, int quantity) {
+        CartNode previous = null;
+        CartNode node = cartHead;
+        while (node != null && node.product.id() != product.id()) {
+            previous = node;
+            node = node.next;
+        }
+        if (node != null) {
+            if (quantity > 0) node.quantity = quantity;
+            else {
+                if (previous == null) cartHead = node.next;
+                else previous.next = node.next;
+                cartSize--;
+            }
+        } else if (quantity > 0) {
+            CartNode added = new CartNode(product, quantity);
+            if (cartHead == null) cartHead = added;
+            else {
+                CartNode tail = cartHead;
+                while (tail.next != null) tail = tail.next;
+                tail.next = added;
+            }
+            cartSize++;
+        }
+    }
+
+    private double cartTotal() {
+        double total = 0;
+        CartNode node = cartHead;
+        while (node != null) {
+            total += node.product.price() * node.quantity;
+            node = node.next;
+        }
+        return total;
+    }
+
     private void confirmPayment() {
-        List<OrderStore.ItemSnapshot> existingItems = orderStore.getTableOrders().stream()
-                .filter(order -> order.tableNumber() == tableNumber)
-                .flatMap(order -> order.items().stream())
-                .toList();
-        double accountTotal = existingItems.stream()
-                .filter(item -> item.status() != OrderStore.Status.CANCELLED)
-                .mapToDouble(item -> item.unitPrice() * item.quantity())
-                .sum() + cart.entrySet().stream()
-                .mapToDouble(entry -> entry.getKey().price() * entry.getValue())
-                .sum();
-        boolean allExistingItemsDelivered = existingItems.stream()
-                .allMatch(item -> item.status() == OrderStore.Status.DELIVERED
-                        || item.status() == OrderStore.Status.CANCELLED);
-        if (accountTotal <= 0 || !cart.isEmpty() || !allExistingItemsDelivered) {
+        OrderStore.ItemSnapshot[] existingItems = getExistingItems();
+        double accountTotal = totalOfNonCancelled(existingItems);
+        accountTotal += cartTotal();
+        boolean allExistingItemsDelivered = areAllItemsClosed(existingItems);
+        if (accountTotal <= 0 || cartHead != null || !allExistingItemsDelivered) {
             return;
         }
 
@@ -484,7 +570,7 @@ public class OrderEntryScreen extends BorderPane {
         ScrollPane detailsScroll = new ScrollPane(paymentSummary);
         detailsScroll.setFitToWidth(true);
         detailsScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        detailsScroll.setPrefViewportHeight(Math.min(260, Math.max(100, existingItems.size() * 42)));
+        detailsScroll.setPrefViewportHeight(Math.min(260, Math.max(100, existingItems.length * 42)));
         detailsScroll.getStyleClass().add("cart-scroll");
         confirmation.getDialogPane().setContent(detailsScroll);
         ButtonType confirmButton = new ButtonType("Ödemeyi aldım");
@@ -511,11 +597,7 @@ public class OrderEntryScreen extends BorderPane {
     }
 
     private void releaseTable() {
-        boolean noOrdersOnTable = orderStore.getTableOrders().stream()
-                .filter(order -> order.tableNumber() == tableNumber)
-                .flatMap(order -> order.items().stream())
-                .findAny()
-                .isEmpty() && cart.isEmpty();
+        boolean noOrdersOnTable = getExistingItems().length == 0 && cartHead == null;
         if (!paymentReceived && !(occupiedTable && noOrdersOnTable)) return;
         if (onTableReleaseRequested.getAsBoolean()) {
             Alert success = new Alert(Alert.AlertType.INFORMATION);

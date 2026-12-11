@@ -20,7 +20,6 @@ import model.CafeTable;
 import service.TableService;
 
 import java.io.IOException;
-import java.util.Comparator;
 import java.util.Objects;
 
 /** Admin masa yönetimi için geçici arayüz prototipi. */
@@ -83,12 +82,22 @@ public class TableManagementScreen extends BorderPane {
 
     private void renderTables() {
         tableList.getChildren().clear();
-        java.util.stream.IntStream.range(0, tableService.getTableCount())
-                .mapToObj(tableService::getTableAt)
-                .filter(Objects::nonNull)
-                .sorted(Comparator.comparingInt(CafeTable::getTableNumber))
-                .map(this::createTableRow)
-                .forEach(tableList.getChildren()::add);
+        CafeTable[] tables = new CafeTable[tableService.getTableCount()];
+        int count = 0;
+        for (int index = 0; index < tableService.getTableCount(); index++) {
+            CafeTable table = tableService.getTableAt(index);
+            if (table != null) tables[count++] = table;
+        }
+        for (int index = 1; index < count; index++) {
+            CafeTable value = tables[index];
+            int previous = index - 1;
+            while (previous >= 0 && tables[previous].getTableNumber() > value.getTableNumber()) {
+                tables[previous + 1] = tables[previous];
+                previous--;
+            }
+            tables[previous + 1] = value;
+        }
+        for (int index = 0; index < count; index++) tableList.getChildren().add(createTableRow(tables[index]));
         if (tableService.getTableCount() == 0) {
             Label empty = new Label("Henüz masa eklenmedi.");
             empty.getStyleClass().add("admin-description");

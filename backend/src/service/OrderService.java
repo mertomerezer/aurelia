@@ -6,6 +6,7 @@ import structures.OrderQueue;
 import model.Order;
 import java.time.LocalDateTime;
 import model.OrderItem;
+import model.OrderItemStatus;
 import persistence.OrderFileManager;
 import structures.OrderListNode;
 import structures.KitchenItemTaskQueue;
@@ -19,6 +20,7 @@ public class OrderService {
     private final KitchenItemTaskQueue kitchenItemTaskQueue;
     private KitchenItemTaskNode activeKitchenTasksHead;
     private KitchenItemTaskNode activeKitchenTasksTail;
+    private int nextOrderItemId = 1;
 
     public OrderService() {
         this.orderList = new OrderList();
@@ -73,12 +75,22 @@ public class OrderService {
         }
         activeKitchenTasksHead = null;
         activeKitchenTasksTail = null;
+        nextOrderItemId = 1;
         kitchenQueue.clear();
 
         OrderListNode current = orderList.getHead();
 
         while (current != null) {
             Order order = current.getOrder();
+            structures.OrderItemNode itemNode = order.getItemsHead();
+            while (itemNode != null) {
+                OrderItem item = itemNode.getItem();
+                if (item.getItemId() <= 0) {
+                    item.setItemId(nextOrderItemId);
+                }
+                nextOrderItemId = Math.max(nextOrderItemId, item.getItemId() + 1);
+                itemNode = itemNode.getNext();
+            }
 
             if (order.getStatus() == OrderStatus.QUEUED
                     || (order.getStatus() == OrderStatus.PREPARING
@@ -342,6 +354,9 @@ public class OrderService {
             return false;
         }
 
+        if (item.getItemId() <= 0) {
+            item.setItemId(nextOrderItemId++);
+        }
         if (order.getStatus() == OrderStatus.PREPARING || order.getStatus() == OrderStatus.READY) {
             KitchenItemTask task = new KitchenItemTask(orderId, item);
 
@@ -358,6 +373,87 @@ public class OrderService {
         }
 
         return order.addItem(item);
+    }
+
+    public OrderItem findOrderItemById(int itemId) {
+        if (itemId <= 0) return null;
+        OrderListNode orderNode = orderList.getHead();
+        while (orderNode != null) {
+            structures.OrderItemNode itemNode = orderNode.getOrder().getItemsHead();
+            while (itemNode != null) {
+                if (itemNode.getItem().getItemId() == itemId) return itemNode.getItem();
+                itemNode = itemNode.getNext();
+            }
+            orderNode = orderNode.getNext();
+        }
+        return null;
+    }
+
+    public Order findOrderForItem(int itemId) {
+        OrderListNode orderNode = orderList.getHead();
+        while (orderNode != null) {
+            structures.OrderItemNode itemNode = orderNode.getOrder().getItemsHead();
+            while (itemNode != null) {
+                if (itemNode.getItem().getItemId() == itemId) return orderNode.getOrder();
+                itemNode = itemNode.getNext();
+            }
+            orderNode = orderNode.getNext();
+        }
+        return null;
+    }
+
+    public boolean advanceOrderItemStatus(int itemId) {
+        OrderItem item = findOrderItemById(itemId);
+        Order order = findOrderForItem(itemId);
+        if (item == null || order == null || item.getStatus() == OrderItemStatus.CANCELLED
+                || item.getStatus() == OrderItemStatus.DELIVERED) return false;
+        if (item.getStatus() == OrderItemStatus.NEW) item.setStatus(OrderItemStatus.PREPARING);
+        else if (item.getStatus() == OrderItemStatus.PREPARING) item.setStatus(OrderItemStatus.READY);
+        else return false;
+        refreshOrderStatus(order);
+        return true;
+    }
+
+    public boolean deliverOrderItem(int itemId) {
+        OrderItem item = findOrderItemById(itemId);
+        Order order = findOrderForItem(itemId);
+        if (item == null || order == null || item.getStatus() != OrderItemStatus.READY) return false;
+        item.setStatus(OrderItemStatus.DELIVERED);
+        refreshOrderStatus(order);
+        return true;
+    }
+
+    public boolean cancelOrderItem(int itemId) {
+        OrderItem item = findOrderItemById(itemId);
+        Order order = findOrderForItem(itemId);
+        if (item == null || order == null || item.getStatus() == OrderItemStatus.CANCELLED
+                || item.getStatus() == OrderItemStatus.DELIVERED) return false;
+        item.setStatus(OrderItemStatus.CANCELLED);
+        refreshOrderStatus(order);
+        return true;
+    }
+
+    private void refreshOrderStatus(Order order) {
+        boolean hasNew = false;
+        boolean hasPreparing = false;
+        boolean hasReady = false;
+        boolean hasDelivered = false;
+        structures.OrderItemNode node = order.getItemsHead();
+        while (node != null) {
+            switch (node.getItem().getStatus()) {
+                case NEW -> hasNew = true;
+                case PREPARING -> hasPreparing = true;
+                case READY -> hasReady = true;
+                case DELIVERED -> hasDelivered = true;
+                case CANCELLED -> { }
+            }
+            node = node.getNext();
+        }
+        if (hasNew) order.setStatus(OrderStatus.QUEUED);
+        else if (hasPreparing) order.setStatus(OrderStatus.PREPARING);
+        else if (hasReady) order.setStatus(OrderStatus.READY);
+        else if (hasDelivered) order.setStatus(OrderStatus.DELIVERED);
+        else order.setStatus(OrderStatus.CANCELLED);
     }
 
     public boolean removeItemFromOrder(int orderId, int productId) {

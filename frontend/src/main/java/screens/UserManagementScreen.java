@@ -1,7 +1,9 @@
 package screens;
 
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
+import model.Role;
+import model.User;
+import service.AuthService;
+import service.UserSummary;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
@@ -23,20 +25,18 @@ import javafx.scene.layout.VBox;
 
 import java.util.Locale;
 import java.util.Objects;
+import java.io.IOException;
 
-/** Admin kullanıcı ve rol yönetimi için geçici arayüz prototipi. */
+/** Admin kullanıcı ekranı AuthService verisini yönetir. */
 public class UserManagementScreen extends BorderPane {
 
     private static final String[] ROLES = {"Admin", "Garson", "Barista"};
-    private final ObservableList<UserRow> users = FXCollections.observableArrayList(
-            new UserRow("Ayşe Demir", "ayse.demir", "Admin"),
-            new UserRow("Mert Yılmaz", "mert.yilmaz", "Garson"),
-            new UserRow("Elif Kaya", "elif.kaya", "Barista")
-    );
+    private final AuthService authService;
     private final VBox userList = new VBox(10);
     private final TextField searchField = new TextField();
 
-    public UserManagementScreen(Runnable onBack) {
+    public UserManagementScreen(AuthService authService, Runnable onBack) {
+        this.authService = Objects.requireNonNull(authService, "authService");
         Objects.requireNonNull(onBack, "onBack");
         getStyleClass().add("admin-page");
         setPadding(new Insets(24, 32, 28, 32));
@@ -94,13 +94,22 @@ public class UserManagementScreen extends BorderPane {
         userList.getChildren().clear();
         String query = searchField.getText() == null ? ""
                 : searchField.getText().trim().toLowerCase(Locale.forLanguageTag("tr-TR"));
-        users.stream()
-                .filter(user -> query.isEmpty()
-                        || user.displayName.toLowerCase(Locale.forLanguageTag("tr-TR")).contains(query)
-                        || user.username.toLowerCase(Locale.forLanguageTag("tr-TR")).contains(query)
-                        || user.role.toLowerCase(Locale.forLanguageTag("tr-TR")).contains(query))
-                .map(this::createUserRow)
-                .forEach(userList.getChildren()::add);
+        UserSummary[] users;
+        try {
+            users = authService.listUsers();
+        } catch (SecurityException exception) {
+            showError("Kullanıcıları görüntüleme yetkin yok.", exception.getMessage());
+            return;
+        }
+        for (UserSummary summary : users) {
+            UserRow user = toUserRow(summary);
+            if (query.isEmpty()
+                    || user.displayName.toLowerCase(Locale.forLanguageTag("tr-TR")).contains(query)
+                    || user.username.toLowerCase(Locale.forLanguageTag("tr-TR")).contains(query)
+                    || user.role.toLowerCase(Locale.forLanguageTag("tr-TR")).contains(query)) {
+                userList.getChildren().add(createUserRow(user));
+            }
+        }
         if (userList.getChildren().isEmpty()) {
             Label empty = new Label("Aramayla eşleşen kullanıcı bulunamadı.");
             empty.getStyleClass().add("admin-description");
@@ -175,7 +184,8 @@ public class UserManagementScreen extends BorderPane {
         HBox passwordRow = new HBox(8, passwordInput, togglePasswordButton);
         passwordRow.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(passwordInput, Priority.ALWAYS);
-        ComboBox<String> roleBox = new ComboBox<>(FXCollections.observableArrayList(ROLES));
+        ComboBox<String> roleBox = new ComboBox<>();
+        roleBox.getItems().addAll(ROLES);
         roleBox.setMaxWidth(Double.MAX_VALUE);
         roleBox.setValue(editing ? existing.role : ROLES[1]);
 
@@ -204,16 +214,27 @@ public class UserManagementScreen extends BorderPane {
             boolean missingRequired = displayNameField.getText().isBlank()
                     || username.isBlank() || roleBox.getValue() == null
                     || (!editing && passwordField.getText().isBlank());
-            boolean duplicateUsername = users.stream().anyMatch(user -> user != existing
-                    && user.username.equalsIgnoreCase(username));
-            if (missingRequired || duplicateUsername) {
+            boolean duplicateUsername = false;
+            for (UserSummary current : authService.listUsers()) {
+                if ((existing == null || current.getUserId() != existing.id)
+                        && current.getUsername().equalsIgnoreCase(username)) {
+                    duplicateUsername = true;
+                    break;
+                }
+            }
+            boolean changingOwnRole = editing && authService.getCurrentUser() != null
+                    && authService.getCurrentUser().getUserId() == existing.id
+                    && roleBox.getValue() != null && !roleBox.getValue().equals(existing.role);
+            if (missingRequired || duplicateUsername || changingOwnRole) {
                 Alert warning = new Alert(Alert.AlertType.WARNING);
                 warning.setTitle("Kullanıcı bilgilerini kontrol et");
                 warning.setHeaderText(duplicateUsername
                         ? "Bu kullanıcı adı zaten kullanılıyor."
+                        : changingOwnRole ? "Kendi rolünü bu ekrandan değiştiremezsin."
                         : "Gerekli alanları doldur.");
-                warning.setContentText(editing
-                        ? "Ad, kullanıcı adı ve rol gerekli. Şifreyi değiştirmek isteğe bağlı."
+                warning.setContentText(changingOwnRole
+                        ? "Diğer hesap bilgilerini ve şifreni yine de güncelleyebilirsin."
+                        : editing ? "Ad, kullanıcı adı ve rol gerekli. Şifreyi değiştirmek isteğe bağlı."
                         : "Ad, kullanıcı adı, rol ve ilk şifre gerekli.");
                 warning.showAndWait();
                 event.consume();
@@ -225,26 +246,41 @@ public class UserManagementScreen extends BorderPane {
                 : null);
 
         dialog.showAndWait().ifPresent(saved -> {
-            if (editing) {
-                existing.displayName = saved.displayName;
-                existing.username = saved.username;
-                existing.role = saved.role;
-            } else {
-                users.add(new UserRow(saved.displayName, saved.username, saved.role));
+            try {
+                Role role = toRole(saved.role);
+                boolean stored = editing
+                        ? authService.updateUser(existing.id, saved.username, saved.displayName, saved.password, role)
+                        : authService.addUser(new User(nextUserId(), saved.username, saved.displayName, saved.password, role));
+                if (!stored) {
+                    showError("Kullanıcı kaydedilemedi.", "Bilgileri ve kullanıcı dosyasını kontrol edip tekrar dene.");
+                }
+            } catch (IOException | IllegalArgumentException exception) {
+                showError("Kullanıcı kaydedilemedi.", exception.getMessage());
             }
             renderUsers();
         });
     }
 
     private void confirmDelete(UserRow user) {
+        if (authService.getCurrentUser() != null
+                && authService.getCurrentUser().getUserId() == user.id) {
+            showError("Kendi hesabını silemezsin.", "Başka bir admin hesabıyla giriş yapıp bu hesabı silebilirsin.");
+            return;
+        }
         Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
         confirmation.setTitle("Kullanıcıyı sil");
         confirmation.setHeaderText(user.displayName + " silinsin mi?");
-        confirmation.setContentText("Bu prototipte kullanıcı geçici listeden kaldırılacak.");
+        confirmation.setContentText("Kullanıcı kalıcı olarak users.txt dosyasından kaldırılacak.");
         ButtonType deleteButton = new ButtonType("Sil");
         confirmation.getButtonTypes().setAll(deleteButton, new ButtonType("Vazgeç"));
         if (confirmation.showAndWait().filter(deleteButton::equals).isPresent()) {
-            users.remove(user);
+            try {
+                if (!authService.deleteUser(user.id)) {
+                    showError("Kullanıcı silinemedi.", "İşlem için admin yetkisi gerekli.");
+                }
+            } catch (IOException exception) {
+                showError("Kullanıcı silinemedi.", exception.getMessage());
+            }
             renderUsers();
         }
     }
@@ -257,15 +293,56 @@ public class UserManagementScreen extends BorderPane {
         };
     }
 
+    private UserRow toUserRow(UserSummary summary) {
+        return new UserRow(summary.getUserId(), summary.getDisplayName(), summary.getUsername(),
+                roleLabel(summary.getRole()));
+    }
+
+    private Role toRole(String label) {
+        return switch (label) {
+            case "Admin" -> Role.ADMIN;
+            case "Garson" -> Role.WAITER;
+            case "Barista" -> Role.KITCHEN_BARISTA;
+            default -> throw new IllegalArgumentException("Geçersiz kullanıcı rolü.");
+        };
+    }
+
+    private String roleLabel(Role role) {
+        return switch (role) {
+            case ADMIN -> "Admin";
+            case WAITER -> "Garson";
+            case KITCHEN_BARISTA -> "Barista";
+        };
+    }
+
+    private int nextUserId() {
+        int nextId = 1;
+        for (UserSummary user : authService.listUsers()) {
+            if (user.getUserId() >= nextId) nextId = user.getUserId() + 1;
+        }
+        return nextId;
+    }
+
+    private void showError(String header, String message) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Kullanıcı işlemi başarısız");
+        alert.setHeaderText(header);
+        alert.setContentText(message == null || message.isBlank()
+                ? "Lütfen bilgileri kontrol edip tekrar dene." : message);
+        alert.showAndWait();
+    }
+
     private record UserDraft(String displayName, String username, String password, String role) {
     }
 
     private static final class UserRow {
+        private final int id;
         private String displayName;
         private String username;
         private String role;
 
-        private UserRow(String displayName, String username, String role) {
+        private UserRow(int id, String displayName, String username, String role) {
+            this.id = id;
             this.displayName = displayName;
             this.username = username;
             this.role = role;

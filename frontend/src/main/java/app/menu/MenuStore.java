@@ -1,78 +1,158 @@
 package app.menu;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import model.Product;
+import model.ProductCategory;
+import service.ProductService;
 
-/** Geçici uygulama içi menü kataloğu; uygulama kapanınca başlangıç verisine döner. */
+import java.io.File;
+import java.util.Objects;
+
+/** Frontend adapter. ProductService and its custom linked list are the source of truth. */
 public final class MenuStore {
+    public record MenuProduct(int id, String name, String category, double price, boolean available) { }
+    public record ProductDraft(String name, String category, double price, boolean available) { }
 
-    public record MenuProduct(int id, String name, String category, double price, boolean available) {
+    private final ProductService productService;
+    private final String filePath;
+    private String lastErrorMessage = "";
+
+    public MenuStore(ProductService productService, String filePath) {
+        this.productService = Objects.requireNonNull(productService, "productService");
+        if (filePath == null || filePath.isBlank()) throw new IllegalArgumentException("Ürün dosya yolu gerekli.");
+        this.filePath = filePath;
+
+        if (!productService.loadFromFile(filePath)) {
+            throw new IllegalStateException(productService.getLastErrorMessage());
+        }
+        if (!new File(filePath).exists() && !productService.saveToFile(filePath)) {
+            throw new IllegalStateException(productService.getLastErrorMessage());
+        }
     }
 
-    public record ProductDraft(String name, String category, double price, boolean available) {
+    public synchronized String getLastErrorMessage() {
+        return lastErrorMessage;
     }
 
-    private final List<MenuProduct> products = new ArrayList<>(List.of(
-            new MenuProduct(1, "Espresso", "Sıcak içecek", 65, true),
-            new MenuProduct(2, "Americano", "Sıcak içecek", 75, true),
-            new MenuProduct(3, "Cappuccino", "Sıcak içecek", 85, true),
-            new MenuProduct(4, "Latte", "Sıcak içecek", 90, true),
-            new MenuProduct(5, "Çay", "Sıcak içecek", 30, true),
-            new MenuProduct(6, "Iced Latte", "Soğuk içecek", 95, true),
-            new MenuProduct(7, "Limonata", "Soğuk içecek", 70, true),
-            new MenuProduct(8, "Cheesecake", "Tatlı", 120, true),
-            new MenuProduct(9, "Brownie", "Tatlı", 100, true),
-            new MenuProduct(10, "Maraş Dondurması", "Tatlı", 250, true)
-    ));
-    private int nextId = 11;
-
-    public synchronized List<MenuProduct> getProducts() {
-        return List.copyOf(products);
+    public synchronized MenuProduct[] getProducts() {
+        return convert(productService.getAllProducts());
     }
 
-    public synchronized List<MenuProduct> getAvailableProducts() {
-        return products.stream().filter(MenuProduct::available).toList();
+    public synchronized MenuProduct[] getAvailableProducts() {
+        Product[] products = productService.getAllProducts();
+        int count = 0;
+        for (Product product : products) if (product.isAvailable()) count++;
+        MenuProduct[] available = new MenuProduct[count];
+        int index = 0;
+        for (Product product : products) {
+            if (product.isAvailable()) available[index++] = toMenuProduct(product);
+        }
+        return available;
     }
 
     public synchronized MenuProduct addProduct(ProductDraft draft) {
-        validate(draft);
-        MenuProduct product = new MenuProduct(
-                nextId++, draft.name().trim(), draft.category(), draft.price(), draft.available()
-        );
-        products.add(product);
-        return product;
+        lastErrorMessage = "";
+        try {
+            ProductCategory category = toCategory(draft.category());
+            int id = nextId();
+            if (!productService.addProduct(id, draft.name(), category, draft.price(), draft.available())) {
+                lastErrorMessage = "Ürün eklenemedi.";
+                return null;
+            }
+            if (!saveOrRollbackAdd(id)) return null;
+            return toMenuProduct(productService.findProductById(id));
+        } catch (IllegalArgumentException exception) {
+            lastErrorMessage = exception.getMessage();
+            return null;
+        }
     }
 
     public synchronized boolean updateProduct(int id, ProductDraft draft) {
-        validate(draft);
-        Optional<Integer> index = indexOf(id);
-        if (index.isEmpty()) return false;
-        products.set(index.get(), new MenuProduct(
-                id, draft.name().trim(), draft.category(), draft.price(), draft.available()
-        ));
-        return true;
+        lastErrorMessage = "";
+        Product previous = productService.findProductById(id);
+        if (previous == null) {
+            lastErrorMessage = "Düzenlenecek ürün bulunamadı.";
+            return false;
+        }
+        try {
+            ProductCategory category = toCategory(draft.category());
+            if (!productService.updateProduct(id, draft.name(), category, draft.price(), draft.available())) {
+                lastErrorMessage = "Ürün güncellenemedi.";
+                return false;
+            }
+            if (productService.saveToFile(filePath)) return true;
+
+            lastErrorMessage = productService.getLastErrorMessage();
+            productService.updateProduct(id, previous.getName(), previous.getCategory(),
+                    previous.getPrice(), previous.isAvailable());
+            productService.saveToFile(filePath);
+            return false;
+        } catch (IllegalArgumentException exception) {
+            lastErrorMessage = exception.getMessage();
+            return false;
+        }
     }
 
     public synchronized boolean removeProduct(int id) {
-        return indexOf(id).map(index -> {
-            products.remove((int) index);
-            return true;
-        }).orElse(false);
+        lastErrorMessage = "";
+        Product previous = productService.findProductById(id);
+        if (previous == null || !productService.removeProduct(id)) {
+            lastErrorMessage = "Silinecek ürün bulunamadı.";
+            return false;
+        }
+        if (productService.saveToFile(filePath)) return true;
+
+        lastErrorMessage = productService.getLastErrorMessage();
+        productService.addProduct(previous.getId(), previous.getName(), previous.getCategory(),
+                previous.getPrice(), previous.isAvailable());
+        productService.saveToFile(filePath);
+        return false;
     }
 
-    private Optional<Integer> indexOf(int id) {
-        for (int index = 0; index < products.size(); index++) {
-            if (products.get(index).id() == id) return Optional.of(index);
-        }
-        return Optional.empty();
+    private boolean saveOrRollbackAdd(int id) {
+        if (productService.saveToFile(filePath)) return true;
+        lastErrorMessage = productService.getLastErrorMessage();
+        productService.removeProduct(id);
+        productService.saveToFile(filePath);
+        return false;
     }
 
-    private void validate(ProductDraft draft) {
-        if (draft == null || draft.name() == null || draft.name().isBlank()
-                || draft.category() == null || draft.category().isBlank()
-                || !Double.isFinite(draft.price()) || draft.price() < 0) {
-            throw new IllegalArgumentException("Ürün bilgileri geçersiz.");
+    private int nextId() {
+        int next = 1;
+        for (Product product : productService.getAllProducts()) {
+            if (product.getId() >= next) next = product.getId() + 1;
         }
+        return next;
+    }
+
+    private MenuProduct[] convert(Product[] products) {
+        MenuProduct[] result = new MenuProduct[products.length];
+        for (int index = 0; index < products.length; index++) result[index] = toMenuProduct(products[index]);
+        return result;
+    }
+
+    private MenuProduct toMenuProduct(Product product) {
+        if (product == null) return null;
+        return new MenuProduct(product.getId(), product.getName(), categoryLabel(product.getCategory()),
+                product.getPrice(), product.isAvailable());
+    }
+
+    private ProductCategory toCategory(String label) {
+        if (label == null) throw new IllegalArgumentException("Ürün kategorisi seçilmeli.");
+        return switch (label) {
+            case "Tatlı" -> ProductCategory.TATLILAR;
+            case "Soğuk içecek" -> ProductCategory.SOGUK_ICECEK;
+            case "Sıcak içecek" -> ProductCategory.SICAK_ICECEK;
+            case "Atıştırmalıklar" -> ProductCategory.ATISTIRMALIKLAR;
+            default -> throw new IllegalArgumentException("Bilinmeyen ürün kategorisi: " + label);
+        };
+    }
+
+    private String categoryLabel(ProductCategory category) {
+        return switch (category) {
+            case TATLILAR -> "Tatlı";
+            case SOGUK_ICECEK -> "Soğuk içecek";
+            case SICAK_ICECEK -> "Sıcak içecek";
+            case ATISTIRMALIKLAR -> "Atıştırmalıklar";
+        };
     }
 }

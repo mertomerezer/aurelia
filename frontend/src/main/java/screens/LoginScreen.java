@@ -1,5 +1,8 @@
 package screens;
 
+import model.Role;
+import service.AuthResult;
+import service.AuthService;
 import javafx.geometry.Pos;
 import javafx.geometry.Insets;
 import javafx.animation.FillTransition;
@@ -21,8 +24,10 @@ import java.util.function.Consumer;
 
 public class LoginScreen extends StackPane {
     private FillTransition backgroundTransition;
+    private final AuthService authService;
 
-    public LoginScreen(Consumer<String> onLogin) {
+    public LoginScreen(AuthService authService, Consumer<String> onLogin) {
+        this.authService = Objects.requireNonNull(authService, "authService");
         Objects.requireNonNull(onLogin, "onLogin");
         Label brand = new Label("A U R E L I A");
         brand.getStyleClass().add("brand-name");
@@ -147,7 +152,22 @@ public class LoginScreen extends StackPane {
                 loginMessage.setText("Kullanıcı adı ve şifreni gir.");
                 return;
             }
-            loginMessage.setText("Giriş doğrulaması sonraki aşamada bağlanacak.");
+            String password = passwordField.getText();
+            AuthResult result = authService.login(usernameField.getText(), password);
+            if (result != AuthResult.SUCCESS) {
+                loginMessage.setText(loginErrorMessage(result));
+                return;
+            }
+
+            Role chosenRole = roleForSelection(selectedRole.getText());
+            if (chosenRole == null || authService.getCurrentUser() == null
+                    || authService.getCurrentUser().getRole() != chosenRole) {
+                authService.logout();
+                loginMessage.setText("Bu hesap seçilen role ait değil.");
+                return;
+            }
+
+            loginMessage.setText("");
             onLogin.accept(selectedRole.getText());
         });
 
@@ -176,6 +196,26 @@ public class LoginScreen extends StackPane {
 
         getChildren().addAll(background, iconLayer, card);
         getStyleClass().add("login-page");
+    }
+
+    private String loginErrorMessage(AuthResult result) {
+        return switch (result) {
+            case EMPTY_CREDENTIALS -> "Kullanıcı adı ve şifreni gir.";
+            case USER_NOT_FOUND -> authService.getLoadReport().getLoadedCount() == 0
+                    ? "Kullanıcı yok. İlk admin kaydını data/users.txt dosyasına ekle."
+                    : "Bu kullanıcı adı bulunamadı.";
+            case WRONG_PASSWORD -> "Şifre yanlış, tekrar dene.";
+            case SUCCESS -> "";
+        };
+    }
+
+    private Role roleForSelection(String selectedRole) {
+        return switch (selectedRole) {
+            case "ADMIN" -> Role.ADMIN;
+            case "GARSON" -> Role.WAITER;
+            case "BARISTA" -> Role.KITCHEN_BARISTA;
+            default -> null;
+        };
     }
 
     private void addCafeIcon(StackPane layer, String type, Pos position, Insets margin, double scale, double rotation) {

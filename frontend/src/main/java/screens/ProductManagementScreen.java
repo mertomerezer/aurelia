@@ -3,7 +3,6 @@ package screens;
 import app.menu.MenuStore;
 import app.menu.MenuStore.MenuProduct;
 import app.menu.MenuStore.ProductDraft;
-import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
@@ -26,10 +25,10 @@ import javafx.scene.layout.VBox;
 import java.util.Locale;
 import java.util.Objects;
 
-/** Admin ürün yönetimi için yerel, geçici arayüz prototipi. */
+/** Admin ekranı, MenuStore adaptörü üzerinden backend ProductService verisini yönetir. */
 public class ProductManagementScreen extends BorderPane {
 
-    private static final String[] CATEGORIES = {"Sıcak içecek", "Soğuk içecek", "Tatlı"};
+    private static final String[] CATEGORIES = {"Sıcak içecek", "Soğuk içecek", "Tatlı", "Atıştırmalıklar"};
     private final MenuStore menuStore;
     private final VBox productList = new VBox(10);
     private final TextField searchField = new TextField();
@@ -93,12 +92,13 @@ public class ProductManagementScreen extends BorderPane {
         productList.getChildren().clear();
         String query = searchField.getText() == null ? ""
                 : searchField.getText().trim().toLowerCase(Locale.forLanguageTag("tr-TR"));
-        menuStore.getProducts().stream()
-                .filter(product -> query.isEmpty()
-                        || product.name().toLowerCase(Locale.forLanguageTag("tr-TR")).contains(query)
-                        || product.category().toLowerCase(Locale.forLanguageTag("tr-TR")).contains(query))
-                .map(this::createProductRow)
-                .forEach(productList.getChildren()::add);
+        for (MenuProduct product : menuStore.getProducts()) {
+            if (query.isEmpty()
+                    || product.name().toLowerCase(Locale.forLanguageTag("tr-TR")).contains(query)
+                    || product.category().toLowerCase(Locale.forLanguageTag("tr-TR")).contains(query)) {
+                productList.getChildren().add(createProductRow(product));
+            }
+        }
 
         if (productList.getChildren().isEmpty()) {
             Label empty = new Label("Aramayla eşleşen ürün bulunamadı.");
@@ -146,7 +146,8 @@ public class ProductManagementScreen extends BorderPane {
         TextField nameField = new TextField(editing ? existing.name() : "");
         nameField.setPromptText("Ürün adı");
         nameField.getStyleClass().add("input-field");
-        ComboBox<String> categoryBox = new ComboBox<>(FXCollections.observableArrayList(CATEGORIES));
+        ComboBox<String> categoryBox = new ComboBox<>();
+        categoryBox.getItems().addAll(CATEGORIES);
         categoryBox.setMaxWidth(Double.MAX_VALUE);
         categoryBox.setValue(editing ? existing.category() : CATEGORIES[0]);
         TextField priceField = new TextField(editing ? Double.toString(existing.price()) : "");
@@ -194,11 +195,13 @@ public class ProductManagementScreen extends BorderPane {
         });
 
         dialog.showAndWait().ifPresent(saved -> {
+            boolean savedSuccessfully;
             if (editing) {
-                menuStore.updateProduct(existing.id(), saved);
+                savedSuccessfully = menuStore.updateProduct(existing.id(), saved);
             } else {
-                menuStore.addProduct(saved);
+                savedSuccessfully = menuStore.addProduct(saved) != null;
             }
+            if (!savedSuccessfully) showStoreError("Ürün kaydedilemedi.");
             renderProducts();
         });
     }
@@ -210,15 +213,24 @@ public class ProductManagementScreen extends BorderPane {
         confirmation.setContentText("Ürün ortak menüden kaldırılacak.");
         confirmation.getButtonTypes().setAll(new ButtonType("Sil"), new ButtonType("Vazgeç"));
         if (confirmation.showAndWait().filter(button -> button.getText().equals("Sil")).isPresent()) {
-            menuStore.removeProduct(product.id());
+            if (!menuStore.removeProduct(product.id())) showStoreError("Ürün silinemedi.");
             renderProducts();
         }
+    }
+
+    private void showStoreError(String fallbackMessage) {
+        String message = menuStore.getLastErrorMessage();
+        Alert error = new Alert(Alert.AlertType.ERROR);
+        error.setTitle("Ürün işlemi başarısız");
+        error.setHeaderText(fallbackMessage);
+        error.setContentText(message == null || message.isBlank() ? "Ürün dosyasını kontrol edip tekrar dene." : message);
+        error.showAndWait();
     }
 
     private boolean isValidPrice(String value) {
         try {
             double price = Double.parseDouble(value.trim().replace(',', '.'));
-            return Double.isFinite(price) && price >= 0;
+            return Double.isFinite(price) && price > 0;
         } catch (NumberFormatException exception) {
             return false;
         }

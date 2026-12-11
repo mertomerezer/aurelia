@@ -15,7 +15,6 @@ import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -23,7 +22,7 @@ import java.util.Objects;
 public class DailyReportScreen extends BorderPane {
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.forLanguageTag("tr-TR"));
-    private static final List<ProductSale> SAMPLE_SALES = List.of(
+    private static final ProductSale[] SAMPLE_SALES = {
             new ProductSale("Latte", 58, 5_220),
             new ProductSale("Americano", 42, 3_150),
             new ProductSale("Cappuccino", 31, 2_635),
@@ -32,7 +31,7 @@ public class DailyReportScreen extends BorderPane {
             new ProductSale("Espresso", 35, 2_275),
             new ProductSale("Brownie", 11, 1_100),
             new ProductSale("Çay", 20, 700)
-    );
+    };
 
     private final DatePicker reportDate = new DatePicker(LocalDate.now());
     private final Label selectedDateLabel = new Label();

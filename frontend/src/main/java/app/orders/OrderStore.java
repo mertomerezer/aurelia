@@ -1,157 +1,164 @@
 package app.orders;
 
+import model.Order;
+import model.OrderItem;
+import model.OrderItemStatus;
+import model.OrderStatus;
+import service.OrderService;
+import structures.OrderItemNode;
+import structures.OrderListNode;
+
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.Objects;
 
-/** Geçici uygulama içi sipariş deposu. Uygulama kapanınca kayıtlar sıfırlanır. */
+
 public final class OrderStore {
-
     public enum Status {
-        NEW("Yeni"),
-        PREPARING("Hazırlanıyor"),
-        READY("Hazır"),
-        DELIVERED("Teslim edildi"),
-        CANCELLED("İptal");
+        NEW("Yeni"), PREPARING("Hazırlanıyor"), READY("Hazır"),
+        DELIVERED("Teslim edildi"), CANCELLED("İptal");
 
         private final String label;
+        Status(String label) { this.label = label; }
+        public String label() { return label; }
+    }
 
-        Status(String label) {
-            this.label = label;
-        }
+    public record ProductEntry(int productId, String productName, int quantity, double unitPrice) { }
+    public record ItemSnapshot(long id, String productName, int quantity, double unitPrice, Status status) { }
+    public record TableSnapshot(int tableNumber, LocalDateTime lastOrderAt, ItemSnapshot[] items) {
+        public TableSnapshot { items = items.clone(); }
+        @Override public ItemSnapshot[] items() { return items.clone(); }
+    }
 
-        public String label() {
-            return label;
-        }
+    private final OrderService orderService;
+    private final String orderFilePath;
 
-        public Status next() {
-            return switch (this) {
-                case NEW -> PREPARING;
-                case PREPARING -> READY;
-                default -> this;
-            };
+    public OrderStore(OrderService orderService, String orderFilePath) {
+        this.orderService = Objects.requireNonNull(orderService, "orderService");
+        this.orderFilePath = Objects.requireNonNull(orderFilePath, "orderFilePath");
+        if (!orderService.loadOrdersFromFile(orderFilePath)) {
+            throw new IllegalStateException("Sipariş dosyası okunamadı: " + orderFilePath);
         }
     }
 
-    public record ProductEntry(String productName, int quantity, double unitPrice) {
-    }
-
-    public record ItemSnapshot(long id, String productName, int quantity, double unitPrice, Status status) {
-    }
-
-    public record TableSnapshot(int tableNumber, LocalDateTime lastOrderAt, List<ItemSnapshot> items) {
-        public TableSnapshot {
-            items = List.copyOf(items);
-        }
-    }
-
-    private static final class OrderItem {
-        private final long id;
-        private final String productName;
-        private final int quantity;
-        private final double unitPrice;
-        private Status status = Status.NEW;
-
-        private OrderItem(long id, String productName, int quantity, double unitPrice) {
-            this.id = id;
-            this.productName = productName;
-            this.quantity = quantity;
-            this.unitPrice = unitPrice;
-        }
-
-        private ItemSnapshot snapshot() {
-            return new ItemSnapshot(id, productName, quantity, unitPrice, status);
-        }
-    }
-
-    private static final class TableOrder {
-        private final int tableNumber;
-        private final List<OrderItem> items = new ArrayList<>();
-        private LocalDateTime lastOrderAt;
-
-        private TableOrder(int tableNumber) {
-            this.tableNumber = tableNumber;
-        }
-
-        private TableSnapshot snapshot() {
-            return new TableSnapshot(
-                    tableNumber,
-                    lastOrderAt,
-                    items.stream().map(OrderItem::snapshot).toList()
-            );
-        }
-    }
-
-    private final Map<Integer, TableOrder> tableOrders = new LinkedHashMap<>();
-    private long nextItemId = 1;
-
-    public synchronized void submitOrder(int tableNumber, List<ProductEntry> products) {
-        if (tableNumber < 1) {
-            throw new IllegalArgumentException("Masa numarası geçersiz.");
-        }
-        if (products == null || products.isEmpty()) {
-            throw new IllegalArgumentException("Sipariş en az bir ürün içermeli.");
-        }
-
-        LocalDateTime orderTime = LocalDateTime.now();
-        TableOrder tableOrder = tableOrders.computeIfAbsent(tableNumber, TableOrder::new);
+    public synchronized boolean submitOrder(int tableNumber, ProductEntry[] products) {
+        if (tableNumber < 1 || products == null || products.length == 0) return false;
+        // Validate the whole cart before changing the service, so a bad row cannot
+        // leave a partially created order behind.
         for (ProductEntry product : products) {
-            if (product == null || product.productName() == null || product.productName().isBlank()
-                    || product.quantity() < 1 || product.unitPrice() < 0) {
-                throw new IllegalArgumentException("Sipariş ürün bilgisi geçersiz.");
-            }
-            for (int unit = 0; unit < product.quantity(); unit++) {
-                tableOrder.items.add(new OrderItem(
-                        nextItemId++, product.productName(), 1, product.unitPrice()
-                ));
+            if (product == null || product.productId() <= 0 || product.productName() == null
+                    || product.productName().isBlank() || product.quantity() < 1
+                    || product.unitPrice() < 0 || !Double.isFinite(product.unitPrice())) {
+                return false;
             }
         }
-        tableOrder.lastOrderAt = orderTime;
+        Order openOrder = orderService.findOpenForTable(tableNumber);
+        boolean created = openOrder == null;
+        if (created) {
+            openOrder = orderService.createOrder(nextOrderId(), tableNumber, LocalDateTime.now());
+            if (openOrder == null) return false;
+        }
+
+        for (ProductEntry product : products) {
+            for (int unit = 0; unit < product.quantity(); unit++) {
+                OrderItem item = new OrderItem(product.productId(), product.productName(), 1, product.unitPrice());
+                boolean added = created
+                        ? orderService.addItemToOrder(openOrder.getOrderId(), item)
+                        : orderService.addItemToOpenOrderForTable(tableNumber, item);
+                if (!added) return false;
+            }
+        }
+
+        if (created && !orderService.submitOrder(openOrder.getOrderId())) return false;
+        return save();
     }
 
-    public synchronized List<TableSnapshot> getTableOrders() {
-        return tableOrders.values().stream().map(TableOrder::snapshot).toList();
+    public synchronized TableSnapshot[] getTableOrders() {
+        return snapshots(false);
+    }
+
+    public synchronized TableSnapshot[] getOpenTableOrders() {
+        return snapshots(true);
+    }
+
+    private TableSnapshot[] snapshots(boolean openOnly) {
+        int orderCount = 0;
+        OrderListNode countNode = orderService.getOrdersSortedByCreatedAt().getHead();
+        while (countNode != null) {
+            if ((!openOnly || isOpen(countNode.getOrder().getStatus())) && countNode.getOrder().hasItems()) orderCount++;
+            countNode = countNode.getNext();
+        }
+        TableSnapshot[] result = new TableSnapshot[orderCount];
+        int resultIndex = 0;
+        OrderListNode orderNode = orderService.getOrdersSortedByCreatedAt().getHead();
+        while (orderNode != null) {
+            Order order = orderNode.getOrder();
+            if (!openOnly || isOpen(order.getStatus())) {
+                int itemCount = 0;
+                OrderItemNode countItems = order.getItemsHead();
+                while (countItems != null) { itemCount++; countItems = countItems.getNext(); }
+                ItemSnapshot[] items = new ItemSnapshot[itemCount];
+                int itemIndex = 0;
+                OrderItemNode itemNode = order.getItemsHead();
+                while (itemNode != null) {
+                    OrderItem item = itemNode.getItem();
+                    items[itemIndex++] = new ItemSnapshot(item.getItemId(), item.getProductName(), item.getQuantity(),
+                            item.getUnitPrice(), fromBackend(item.getStatus()));
+                    itemNode = itemNode.getNext();
+                }
+                if (items.length > 0) result[resultIndex++] = new TableSnapshot(order.getTableNumber(), order.getCreatedAt(), items);
+            }
+            orderNode = orderNode.getNext();
+        }
+        if (resultIndex == result.length) return result;
+        TableSnapshot[] compact = new TableSnapshot[resultIndex];
+        System.arraycopy(result, 0, compact, 0, resultIndex);
+        return compact;
     }
 
     public synchronized void clearTableOrders(int tableNumber) {
-        tableOrders.remove(tableNumber);
+        // Keep completed orders in the backend for reporting; open-order queries omit them.
     }
 
     public synchronized boolean advanceItem(int tableNumber, long itemId) {
-        OrderItem item = findItem(tableNumber, itemId);
-        if (item == null || item.status == Status.READY
-                || item.status == Status.CANCELLED || item.status == Status.DELIVERED) {
-            return false;
-        }
-        item.status = item.status.next();
-        return true;
+        if (itemId <= 0 || itemId > Integer.MAX_VALUE) return false;
+        return orderService.advanceOrderItemStatus((int) itemId) && save();
     }
 
     public synchronized boolean markItemDelivered(int tableNumber, long itemId) {
-        OrderItem item = findItem(tableNumber, itemId);
-        if (item == null || item.status != Status.READY) {
-            return false;
-        }
-        item.status = Status.DELIVERED;
-        return true;
+        if (itemId <= 0 || itemId > Integer.MAX_VALUE) return false;
+        return orderService.deliverOrderItem((int) itemId) && save();
     }
 
     public synchronized boolean cancelItem(int tableNumber, long itemId) {
-        OrderItem item = findItem(tableNumber, itemId);
-        if (item == null || item.status == Status.CANCELLED || item.status == Status.DELIVERED) {
-            return false;
-        }
-        item.status = Status.CANCELLED;
-        return true;
+        if (itemId <= 0 || itemId > Integer.MAX_VALUE) return false;
+        return orderService.cancelOrderItem((int) itemId) && save();
     }
 
-    private OrderItem findItem(int tableNumber, long itemId) {
-        TableOrder tableOrder = tableOrders.get(tableNumber);
-        if (tableOrder == null) {
-            return null;
+    private int nextOrderId() {
+        int next = 1;
+        OrderListNode node = orderService.getOrdersSortedByCreatedAt().getHead();
+        while (node != null) {
+            next = Math.max(next, node.getOrder().getOrderId() + 1);
+            node = node.getNext();
         }
-        return tableOrder.items.stream().filter(item -> item.id == itemId).findFirst().orElse(null);
+        return next;
+    }
+
+    private boolean save() {
+        return orderService.saveOrdersToFile(orderFilePath);
+    }
+
+    private boolean isOpen(OrderStatus status) {
+        return status != OrderStatus.DELIVERED && status != OrderStatus.CANCELLED;
+    }
+
+    private Status fromBackend(OrderItemStatus status) {
+        return switch (status) {
+            case NEW -> Status.NEW;
+            case PREPARING -> Status.PREPARING;
+            case READY -> Status.READY;
+            case DELIVERED -> Status.DELIVERED;
+            case CANCELLED -> Status.CANCELLED;
+        };
     }
 }

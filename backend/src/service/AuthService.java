@@ -166,6 +166,43 @@ public class AuthService {
         }
     }
 
+    public boolean updateUser(int userId, String username, String displayName,
+                              String newPassword, Role role) throws IOException {
+        if (!isAllowed(Operation.USER_MANAGEMENT)
+                || userId <= 0
+                || isBlank(username)
+                || isBlank(displayName)
+                || role == null) {
+            return false;
+        }
+
+        User user = users.findByUserId(userId);
+        if (user == null) return false;
+
+        User usernameOwner = users.findByUsername(username.trim());
+        if (usernameOwner != null && usernameOwner.getUserId() != userId) return false;
+
+        String previousUsername = user.getUsername();
+        String previousDisplayName = user.getDisplayName();
+        String previousPassword = user.getPassword();
+        Role previousRole = user.getRole();
+        user.setUsername(username.trim());
+        user.setDisplayName(displayName.trim());
+        user.setRole(role);
+        if (!isBlank(newPassword)) user.setPassword(PasswordHasher.hash(newPassword));
+
+        try {
+            userFileStore.save(users);
+            return true;
+        } catch (IOException exception) {
+            user.setUsername(previousUsername);
+            user.setDisplayName(previousDisplayName);
+            user.setPassword(previousPassword);
+            user.setRole(previousRole);
+            throw exception;
+        }
+    }
+
     public boolean deleteUser(int userId) throws IOException {
         if (!isAllowed(Operation.USER_MANAGEMENT) || userId <= 0) {
             return false;
