@@ -1,0 +1,49 @@
+1,Peppermint Mocha,SICAK_ICECEK,300.0,true
+2,Vanilla Latte,SICAK_ICECEK,280.0,true
+3,Caramel Latte,SICAK_ICECEK,280.0,true
+4,Americano,SICAK_ICECEK,200.0,true
+5,Cappucino,SICAK_ICECEK,235.0,true
+6,Caramel Macchiato,SICAK_ICECEK,275.0,true
+7,Cafee Latte,SICAK_ICECEK,235.0,true
+8,Mocha,SICAK_ICECEK,280.0,true
+9,White Chocolate Mocha,SICAK_ICECEK,295.0,true
+10,Spanish Latte,SICAK_ICECEK,300.0,true
+11,Türk Kahvesi,SICAK_ICECEK,120.0,true
+12,Çay,SICAK_ICECEK,50.0,true
+13,Salep,SICAK_ICECEK,220.0,true
+14,Iced Vanilla Latte,SOGUK_ICECEK,280.0,true
+15,Iced Caramel Latte,SOGUK_ICECEK,280.0,true
+16,Cold Brew,SOGUK_ICECEK,240.0,true
+17,Cold Brew Latte,SOGUK_ICECEK,250.0,true
+18,Iced Americano,SOGUK_ICECEK,200.0,true
+19,Iced Caramel Macchiato,SOGUK_ICECEK,275.0,true
+20,Iced Mocha,SOGUK_ICECEK,295.0,true
+21,Iced Spanish Latte,SOGUK_ICECEK,300.0,true
+22,Matcha Green Tea Latte,SICAK_ICECEK,280.0,true
+23,Sıcak Çikolata,SICAK_ICECEK,275.0,true
+24,Iced Matcha Green Tea Latte,SOGUK_ICECEK,280.0,true
+25,Limonata,SOGUK_ICECEK,270.0,true
+26,Cool Lime Aurelia Refresha,SOGUK_ICECEK,295.0,true
+27,Mango Dragon Fruit Refresha,SOGUK_ICECEK,295.0,true
+28,Berry Hibiscus Refresha,SICAK_ICECEK,295.0,true
+29,Fresh Orange Juice,SOGUK_ICECEK,220.0,true
+30,Hindi Füme Jambonlu Sandwich,ATISTIRMALIKLAR,295.0,true
+31,Haşhaşlı Üç Peynirli Sandwich,ATISTIRMALIKLAR,290.0,true
+32,Peynirli Kruvasan,ATISTIRMALIKLAR,170.0,true
+33,Peynirli Simit,ATISTIRMALIKLAR,150.0,true
+34,Zeytinli Açma,ATISTIRMALIKLAR,115.0,true
+35,Simit,ATISTIRMALIKLAR,50.0,true
+36,Peynirli Poğaca,ATISTIRMALIKLAR,130.0,true
+37,Maraş Dondurması,TATLILAR,200.0,true
+38,Künefe,TATLILAR,300.0,true
+39,Baklava,TATLILAR,200.0,true
+40,Brownie Cheescake,TATLILAR,320.0,true
+41,San Sebastian Cheescake,TATLILAR,320.0,true
+42,Magnolia,TATLILAR,320.0,true
+43,Islak Kek,TATLILAR,170.0,true
+44,Profiterol,TATLILAR,260.0,true
+45,Elmalı Turta,TATLILAR,340.0,true
+46,Patates Kızartması,ATISTIRMALIKLAR,150.0,true
+47,Tiramisu,TATLILAR,320.0,true
+48,Kova Waffle,TATLILAR,200.0,true
+49,Waffle,TATLILAR,400.0,true
