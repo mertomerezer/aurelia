@@ -5,15 +5,25 @@ import model.ProductCategory;
 import persistence.ProductFileManager;
 import structures.ProductLinkedList;
 import structures.ProductNode;
+import java.io.File;
 
 public class ProductService {
 
     private ProductLinkedList productList;
     private ProductFileManager fileManager;
 
+
+    private String lastErrorMessage;
+
     public ProductService() {
         productList = new ProductLinkedList();
         fileManager = new ProductFileManager();
+        lastErrorMessage = "";
+    }
+
+
+    public String getLastErrorMessage() {
+        return lastErrorMessage;
     }
 
 
@@ -40,6 +50,29 @@ public class ProductService {
         }
 
         return null;
+    }
+
+
+
+    public Product searchProductByName(String targetName) {
+
+        return productList.searchProduct(targetName);
+    }
+
+
+
+    public Product[] getProductsSortedByPrice() {
+
+        productList.sortProductsPrice();
+        return convertListToArray(productList);
+    }
+
+
+
+    public Product[] getProductsSortedByName() {
+
+        productList.sortProductsName();
+        return convertListToArray(productList);
     }
 
     public boolean addProduct(int id, String name, ProductCategory category,
@@ -84,12 +117,44 @@ public class ProductService {
     }
 
 
-    public void loadFromFile(String filePath) {
-        productList = fileManager.loadProducts(filePath);
+    public boolean loadFromFile(String filePath) {
+
+        lastErrorMessage = "";
+
+
+        File productFile = new File(filePath);
+
+       
+        if (!productFile.exists()) {
+            productList = new ProductLinkedList();
+            return true;
+        }
+
+        ProductLinkedList loadedList = fileManager.loadProducts(filePath);
+
+
+        if (loadedList == null) {
+
+            lastErrorMessage = "Ürün dosyası okunamadı.";
+            return false;
+        }
+
+        productList = loadedList;
+        return true;
     }
 
-    public void saveToFile(String filePath) {
-        fileManager.saveProducts(productList, filePath);
+
+    public boolean saveToFile(String filePath) {
+
+        lastErrorMessage = "";
+
+        boolean isSaved = fileManager.saveProducts(productList, filePath);
+
+        if (!isSaved) {
+            lastErrorMessage = "Ürün dosyası kaydedilemedi.";
+        }
+
+        return isSaved;
     }
 
 
@@ -112,12 +177,22 @@ public class ProductService {
             throw new IllegalArgumentException("Ürün adında virgül olamaz.");
         }
 
+
+        if (name.contains("\n") || name.contains("\r")) {
+            throw new IllegalArgumentException("Ürün adında alt satıra geçiş olamaz.");
+        }
+
         if (category == null) {
             throw new IllegalArgumentException("Ürün kategorisi seçilmeli.");
         }
 
         if (price <= 0) {
             throw new IllegalArgumentException("Ürün fiyatı 0'dan büyük olmalı.");
+        }
+
+
+        if (Double.isNaN(price) || Double.isInfinite(price)) {
+            throw new IllegalArgumentException("Ürün fiyatı geçerli bir sayı olmalı.");
         }
     }
 
