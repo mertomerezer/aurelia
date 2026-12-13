@@ -22,7 +22,12 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.stage.FileChooser;
 
+import java.io.File;
+import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -163,6 +168,60 @@ public class ProductManagementScreen extends BorderPane {
         CheckBox availableBox = new CheckBox("Satışta");
         availableBox.setSelected(!editing || existing.available());
 
+        ImageView photoPreview = new ImageView();
+        photoPreview.setFitWidth(150);
+        photoPreview.setFitHeight(120);
+        photoPreview.setPreserveRatio(true);
+        photoPreview.setSmooth(true);
+        Label photoPlaceholder = new Label("Fotoğraf seçilmedi");
+        photoPlaceholder.getStyleClass().add("admin-photo-placeholder");
+        StackPane photoPreviewFrame = new StackPane(photoPlaceholder);
+        photoPreviewFrame.setMinSize(160, 130);
+        photoPreviewFrame.setPrefSize(160, 130);
+        photoPreviewFrame.setMaxSize(160, 130);
+        photoPreviewFrame.getStyleClass().add("admin-photo-preview");
+        Path[] selectedPhoto = {null};
+        if (editing) {
+            String currentImageUri = menuStore.getProductImageUri(existing.id());
+            if (currentImageUri != null) {
+                Image currentImage = new Image(currentImageUri, 150, 120, true, true, true);
+                if (!currentImage.isError()) {
+                    photoPreview.setImage(currentImage);
+                    photoPreviewFrame.getChildren().setAll(photoPreview);
+                }
+            }
+        }
+        Button choosePhotoButton = new Button("Fotoğraf seç");
+        choosePhotoButton.getStyleClass().add("admin-row-button");
+        Label photoFileName = new Label("JPG, JPEG veya PNG");
+        photoFileName.getStyleClass().add("admin-product-category");
+        photoFileName.setWrapText(true);
+        choosePhotoButton.setOnAction(event -> {
+            FileChooser chooser = new FileChooser();
+            chooser.setTitle("Ürün fotoğrafı seç");
+            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
+                    "Fotoğraflar (JPG, JPEG, PNG)", "*.jpg", "*.jpeg", "*.png"));
+            File initialDirectory = new File("data/products-image");
+            if (initialDirectory.isDirectory()) chooser.setInitialDirectory(initialDirectory);
+            File selectedFile = chooser.showOpenDialog(dialog.getOwner());
+            if (selectedFile == null) return;
+
+            selectedPhoto[0] = selectedFile.toPath();
+            Image preview = new Image(selectedFile.toURI().toString(), 150, 120, true, true, true);
+            if (preview.isError()) {
+                selectedPhoto[0] = null;
+                showPhotoError("Seçilen dosya önizlenemedi. JPG, JPEG veya PNG bir görsel seç.");
+                return;
+            }
+            photoPreview.setImage(preview);
+            photoPreviewFrame.getChildren().setAll(photoPreview);
+            photoFileName.setText(selectedFile.getName());
+        });
+        VBox photoControls = new VBox(8, choosePhotoButton, photoFileName);
+        photoControls.setAlignment(Pos.CENTER_LEFT);
+        HBox photoField = new HBox(12, photoPreviewFrame, photoControls);
+        photoField.setAlignment(Pos.CENTER_LEFT);
+
         GridPane form = new GridPane();
         form.setHgap(12);
         form.setVgap(12);
@@ -173,6 +232,8 @@ public class ProductManagementScreen extends BorderPane {
         form.add(new Label("Fiyat (₺)"), 0, 2);
         form.add(priceField, 1, 2);
         form.add(availableBox, 1, 3);
+        form.add(new Label("Ürün fotoğrafı"), 0, 4);
+        form.add(photoField, 1, 4);
         GridPane.setHgrow(nameField, Priority.ALWAYS);
         GridPane.setHgrow(categoryBox, Priority.ALWAYS);
         GridPane.setHgrow(priceField, Priority.ALWAYS);
@@ -203,14 +264,33 @@ public class ProductManagementScreen extends BorderPane {
 
         dialog.showAndWait().ifPresent(saved -> {
             boolean savedSuccessfully;
+            MenuProduct savedProduct;
             if (editing) {
                 savedSuccessfully = menuStore.updateProduct(existing.id(), saved);
+                savedProduct = savedSuccessfully ? existing : null;
             } else {
-                savedSuccessfully = menuStore.addProduct(saved) != null;
+                savedProduct = menuStore.addProduct(saved);
+                savedSuccessfully = savedProduct != null;
             }
-            if (!savedSuccessfully) showStoreError("Ürün kaydedilemedi.");
+            if (!savedSuccessfully) {
+                showStoreError("Ürün kaydedilemedi.");
+            } else if (selectedPhoto[0] != null
+                    && !menuStore.saveProductImage(savedProduct.id(), selectedPhoto[0])) {
+                showPhotoError("Ürün bilgileri kaydedildi ancak fotoğraf kaydedilemedi.");
+            }
             renderProducts();
         });
+    }
+
+    private void showPhotoError(String header) {
+        String message = menuStore.getLastErrorMessage();
+        Alert error = new Alert(Alert.AlertType.WARNING);
+        error.setTitle("Fotoğraf kaydedilemedi");
+        error.setHeaderText(header);
+        error.setContentText(message == null || message.isBlank()
+                ? "JPG, JPEG veya PNG bir görsel seçip tekrar dene."
+                : message);
+        error.showAndWait();
     }
 
     private void confirmDelete(MenuProduct product) {
