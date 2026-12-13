@@ -1,5 +1,6 @@
-package screens;
+package app.screens;
 
+import app.ui.HoverAnimator;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -20,7 +21,7 @@ public class AdminDashboardScreen extends BorderPane {
 
     public AdminDashboardScreen(Runnable onBack, Consumer<String> onModuleSelected) {
         getStyleClass().add("admin-page");
-        setPadding(new Insets(24, 32, 28, 32));
+        setPadding(new Insets(24, 32, 24, 32));
 
         Button backButton = new Button("‹");
         backButton.getStyleClass().add("back-button");
@@ -33,13 +34,14 @@ public class AdminDashboardScreen extends BorderPane {
         title.getStyleClass().add("admin-title");
         Label description = new Label("Kafe yönetim araçlarına buradan ulaşabilirsin.");
         description.getStyleClass().add("admin-description");
+        description.setWrapText(true);
         VBox heading = new VBox(10, brand, title, description);
         heading.setAlignment(Pos.CENTER);
         StackPane header = new StackPane(heading);
         HBox navigation = new HBox(backButton);
         navigation.setAlignment(Pos.CENTER_LEFT);
         header.getChildren().add(navigation);
-        StackPane.setAlignment(navigation, Pos.CENTER_LEFT);
+        StackPane.setAlignment(navigation, Pos.TOP_LEFT);
         header.setMaxWidth(Double.MAX_VALUE);
         header.setPadding(new Insets(0, 0, 24, 0));
         setTop(header);
@@ -87,6 +89,7 @@ public class AdminDashboardScreen extends BorderPane {
         card.setPrefSize(420, 190);
         card.setMaxWidth(Double.MAX_VALUE);
         card.getStyleClass().add("admin-module-card");
+        HoverAnimator.install(card, 1.015);
         if (onOpen != null) {
             card.getStyleClass().add("admin-module-card-active");
             card.setOnMouseClicked(event -> onOpen.run());

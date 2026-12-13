@@ -4,6 +4,8 @@ import model.Order;
 import model.OrderItem;
 import model.OrderItemStatus;
 import model.OrderStatus;
+import service.PaymentResult;
+import service.PaymentService;
 import service.OrderService;
 import structures.OrderItemNode;
 import structures.OrderListNode;
@@ -31,13 +33,25 @@ public final class OrderStore {
 
     private final OrderService orderService;
     private final String orderFilePath;
+    private final PaymentService paymentService;
+    private final String paymentFilePath;
 
-    public OrderStore(OrderService orderService, String orderFilePath) {
+    public OrderStore(
+            OrderService orderService,
+            String orderFilePath,
+            PaymentService paymentService,
+            String paymentFilePath) {
         this.orderService = Objects.requireNonNull(orderService, "orderService");
         this.orderFilePath = Objects.requireNonNull(orderFilePath, "orderFilePath");
+        this.paymentService = Objects.requireNonNull(paymentService, "paymentService");
+        this.paymentFilePath = Objects.requireNonNull(paymentFilePath, "paymentFilePath");
         if (!orderService.loadOrdersFromFile(orderFilePath)) {
             throw new IllegalStateException("Sipariş dosyası okunamadı: " + orderFilePath);
         }
+    }
+
+    public synchronized PaymentResult payTable(int tableNumber) {
+        return paymentService.payTable(tableNumber, orderFilePath, paymentFilePath);
     }
 
     public synchronized boolean submitOrder(int tableNumber, ProductEntry[] products) {
@@ -84,7 +98,9 @@ public final class OrderStore {
         int orderCount = 0;
         OrderListNode countNode = orderService.getOrdersSortedByCreatedAt().getHead();
         while (countNode != null) {
-            if ((!openOnly || isOpen(countNode.getOrder().getStatus())) && countNode.getOrder().hasItems()) orderCount++;
+            if (!countNode.getOrder().isPaid()
+                    && (!openOnly || isOpen(countNode.getOrder().getStatus()))
+                    && countNode.getOrder().hasItems()) orderCount++;
             countNode = countNode.getNext();
         }
         TableSnapshot[] result = new TableSnapshot[orderCount];
@@ -92,7 +108,7 @@ public final class OrderStore {
         OrderListNode orderNode = orderService.getOrdersSortedByCreatedAt().getHead();
         while (orderNode != null) {
             Order order = orderNode.getOrder();
-            if (!openOnly || isOpen(order.getStatus())) {
+            if (!order.isPaid() && (!openOnly || isOpen(order.getStatus()))) {
                 int itemCount = 0;
                 OrderItemNode countItems = order.getItemsHead();
                 while (countItems != null) { itemCount++; countItems = countItems.getNext(); }

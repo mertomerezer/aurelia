@@ -2,7 +2,8 @@
     -fx-alignment: center;
     -fx-padding: 36px;
     -fx-background-color: transparent;
-    -fx-font-family: "Segoe UI", sans-serif;
+    -fx-font-family: "Lato", sans-serif;
+    -fx-font-size: 14px;
 }
 
 .login-card {
@@ -10,13 +11,13 @@
     -fx-padding: 36px 42px;
     -fx-background-color: #fffdf9;
     -fx-background-radius: 18px;
-    -fx-border-color: #e8dfd2;
+    -fx-border-color: #eadfbf;
     -fx-border-radius: 18px;
     -fx-effect: dropshadow(gaussian, rgba(47, 36, 28, 0.12), 24, 0.12, 0, 8);
 }
 
 .role-admin-selected .login-card {
-    -fx-border-color: #c7aa8b;
+    -fx-border-color: #dfcf96;
 }
 
 .role-waiter-selected .login-card {
@@ -28,40 +29,25 @@
 }
 
 .brand-name {
-    -fx-font-family: "Georgia";
-    -fx-text-fill: #a35d3a;
+    -fx-font-family: "Cormorant Garamond";
     -fx-font-size: 48px;
     -fx-font-weight: bold;
 }
 
 .brand-lockup {
-    -fx-padding: 16px 0 0 0;
-}
-
-.role-admin-selected .brand-name,
-.role-admin-selected .brand-subtitle {
-    -fx-text-fill: #a35d3a;
-}
-
-.role-waiter-selected .brand-name,
-.role-waiter-selected .brand-subtitle {
-    -fx-text-fill: #64806c;
-}
-
-.role-barista-selected .brand-name,
-.role-barista-selected .brand-subtitle {
-    -fx-text-fill: #ad829f;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
 }
 
 .brand-subtitle {
-    -fx-font-family: "Georgia";
-    -fx-text-fill: #a35d3a;
+    -fx-font-family: "Cormorant Garamond";
     -fx-font-size: 28px;
     -fx-font-weight: bold;
 }
 
 .screen-title {
-    -fx-font-family: "Georgia";
+    -fx-font-family: "Cormorant Garamond";
     -fx-text-fill: #30251f;
     -fx-font-size: 30px;
     -fx-padding: 24px 0 50px 0;
@@ -71,9 +57,9 @@
 
 
 .field-label {
-    -fx-font-family: "Segoe UI";
+    -fx-font-family: "Lato";
     -fx-text-fill: #493a31;
-    -fx-font-size: 13px;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
 }
 
@@ -82,31 +68,31 @@
 }
 
 .role-option {
-    -fx-background-color: #f4efe7;
+    -fx-background-color: #faf6e9;
     -fx-background-radius: 10px;
-    -fx-border-color: #d9cec0;
+    -fx-border-color: #e5dbc1;
     -fx-border-radius: 10px;
     -fx-text-fill: #493a31;
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 13px;
+    -fx-font-family: "Lato";
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
     -fx-cursor: hand;
 }
 
 .role-option:hover {
-    -fx-background-color: #eee3d6;
-    -fx-border-color: #b89a7c;
+    -fx-background-color: #f2e8cd;
+    -fx-border-color: #d8c58a;
 }
 
 .role-admin {
-    -fx-background-color: #eee2d4;
-    -fx-border-color: #c7aa8b;
-    -fx-text-fill: #684c37;
+    -fx-background-color: #f6efd9;
+    -fx-border-color: #e3d6a8;
+    -fx-text-fill: #786632;
 }
 
 .role-admin:hover {
-    -fx-background-color: #e5d6c7;
-    -fx-border-color: #a35d3a;
+    -fx-background-color: #efe5c4;
+    -fx-border-color: #d3bd70;
 }
 
 .role-waiter {
@@ -132,16 +118,16 @@
 }
 
 .role-option:selected {
-    -fx-background-color: #e5d6c7;
-    -fx-border-color: #a35d3a;
+    -fx-background-color: #efe5c4;
+    -fx-border-color: #d3bd70;
     -fx-border-width: 2px;
-    -fx-text-fill: #684c37;
+    -fx-text-fill: #786632;
 }
 
 .role-admin:selected {
-    -fx-background-color: #e5d6c7;
-    -fx-border-color: #a35d3a;
-    -fx-text-fill: #684c37;
+    -fx-background-color: #efe5c4;
+    -fx-border-color: #d3bd70;
+    -fx-text-fill: #786632;
 }
 
 .role-waiter:selected {
@@ -158,18 +144,18 @@
 
 .login-message {
     -fx-text-fill: #796d63;
-    -fx-font-size: 12px;
+    -fx-font-size: 14px;
 }
 
 .input-field {
-    -fx-font-family: "Segoe UI";
+    -fx-font-family: "Lato";
     -fx-pref-height: 44px;
     -fx-background-color: #fffdf9;
     -fx-background-radius: 8px;
-    -fx-border-color: #d9cec0;
+    -fx-border-color: #e1d7be;
     -fx-border-radius: 8px;
     -fx-padding: 0 12px;
-    -fx-font-size: 14px;
+    -fx-font-size: 15px;
 }
 
 .input-field:focused {
@@ -178,11 +164,11 @@
 }
 
 .role-admin-selected .input-field {
-    -fx-border-color: #c7aa8b;
+    -fx-border-color: #e3d6a8;
 }
 
 .role-admin-selected .input-field:focused {
-    -fx-border-color: #a35d3a;
+    -fx-border-color: #d3bd70;
 }
 
 .role-waiter-selected .input-field {
@@ -218,36 +204,61 @@
 }
 
 .password-eye-icon {
-    -fx-fill: #796d63;
+    -fx-fill: #8a7766;
     -fx-scale-x: 0.8;
     -fx-scale-y: 0.8;
 }
 
 .password-toggle:hover .password-eye-icon {
-    -fx-fill: #a35d3a;
+    -fx-fill: #684c37;
+}
+
+.role-admin-selected .password-eye-icon {
+    -fx-fill: #a77922;
+}
+
+.role-admin-selected .password-toggle:hover .password-eye-icon {
+    -fx-fill: #9d7d2e;
+}
+
+.role-waiter-selected .password-eye-icon {
+    -fx-fill: #64806c;
+}
+
+.role-waiter-selected .password-toggle:hover .password-eye-icon {
+    -fx-fill: #4f6d57;
+}
+
+.role-barista-selected .password-eye-icon {
+    -fx-fill: #ad829f;
+}
+
+.role-barista-selected .password-toggle:hover .password-eye-icon {
+    -fx-fill: #936d87;
 }
 
 .primary-button {
-    -fx-font-family: "Segoe UI";
+    -fx-font-family: "Lato";
     -fx-pref-height: 46px;
-    -fx-background-color: #a35d3a;
+    -fx-background-color: #c6aa5e;
     -fx-background-radius: 8px;
     -fx-text-fill: white;
-    -fx-font-size: 14px;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
     -fx-cursor: hand;
 }
 
 .primary-button:hover {
-    -fx-background-color: #874a2f;
+    -fx-background-color: #ad9147;
 }
 
 .primary-button.admin-login-button {
-    -fx-background-color: #a35d3a;
+    -fx-background-color: #b5963e;
+    -fx-text-fill: #fffdf9;
 }
 
 .primary-button.admin-login-button:hover {
-    -fx-background-color: #874a2f;
+    -fx-background-color: #9d7d2e;
 }
 
 .primary-button.waiter-login-button {
@@ -269,26 +280,28 @@
 
 .tables-page {
     -fx-background-color: #e1ecdf;
-    -fx-font-family: "Segoe UI";
+    -fx-font-family: "Lato";
+    -fx-font-size: 14px;
 }
 
 .tables-brand {
     -fx-text-fill: #64806c;
-    -fx-font-family: "Georgia";
+    -fx-font-family: "Cormorant Garamond";
     -fx-font-size: 50px;
     -fx-font-weight: bold;
 }
 
 .tables-title {
     -fx-text-fill: #30251f;
-    -fx-font-family: "Georgia";
+    -fx-font-family: "Cormorant Garamond";
     -fx-font-size: 42px;
     -fx-font-weight: bold;
 }
 
 .tables-description {
-    -fx-text-fill: #796d63;
-    -fx-font-size: 18px;
+    -fx-text-fill: #695b50;
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
     -fx-padding: 6px 0 0 0;
 }
 
@@ -312,7 +325,7 @@
 .legend-item {
     -fx-padding: 7px 12px;
     -fx-background-radius: 20px;
-    -fx-font-size: 12px;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
 }
 
@@ -395,7 +408,7 @@
 
 .ready-orders-title {
     -fx-text-fill: #4e7184;
-    -fx-font-size: 12px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
 }
 
@@ -417,7 +430,8 @@
 
 .ready-order-product {
     -fx-text-fill: #493a31;
-    -fx-font-size: 11px;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
 }
 
 .delivery-confirm-button {
@@ -426,7 +440,7 @@
     -fx-border-color: #b7d1df;
     -fx-border-radius: 7px;
     -fx-text-fill: #4e7184;
-    -fx-font-size: 10px;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
     -fx-cursor: hand;
 }
@@ -437,23 +451,23 @@
 }
 
 .small-status-button {
-    -fx-pref-height: 34px;
-    -fx-font-size: 12px;
+    -fx-pref-height: 42px;
+    -fx-font-size: 16px;
 }
 
 .table-card-number {
     -fx-text-fill: #30251f;
-    -fx-font-size: 17px;
+    -fx-font-size: 20px;
     -fx-font-weight: bold;
 }
 
 .table-card-status {
-    -fx-font-size: 13px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
 }
 
 .table-card-pending {
-    -fx-font-size: 10px;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
 }
 
@@ -497,7 +511,7 @@
 
 .table-selection-message {
     -fx-text-fill: #486a50;
-    -fx-font-size: 14px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
 }
 
@@ -508,7 +522,7 @@
     -fx-border-color: #a9c6a4;
     -fx-border-radius: 8px;
     -fx-text-fill: #3f6144;
-    -fx-font-size: 13px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
     -fx-cursor: hand;
 }
@@ -520,19 +534,20 @@
 
 .order-page {
     -fx-background-color: #e1ecdf;
-    -fx-font-family: "Segoe UI";
+    -fx-font-family: "Lato";
+    -fx-font-size: 14px;
 }
 
 .order-brand {
     -fx-text-fill: #64806c;
-    -fx-font-family: "Georgia";
+    -fx-font-family: "Cormorant Garamond";
     -fx-font-size: 22px;
     -fx-font-weight: bold;
 }
 
 .order-table-info {
     -fx-text-fill: #486a50;
-    -fx-font-size: 14px;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
 }
 
@@ -546,14 +561,15 @@
 
 .order-section-title {
     -fx-text-fill: #30251f;
-    -fx-font-family: "Georgia";
+    -fx-font-family: "Cormorant Garamond";
     -fx-font-size: 23px;
     -fx-font-weight: bold;
 }
 
 .order-section-subtitle {
-    -fx-text-fill: #796d63;
-    -fx-font-size: 13px;
+    -fx-text-fill: #695b50;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
 }
 
 .category-button {
@@ -562,7 +578,8 @@
     -fx-border-color: #c9d9c9;
     -fx-border-radius: 18px;
     -fx-text-fill: #486a50;
-    -fx-font-size: 12px;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
     -fx-cursor: hand;
 }
 
@@ -580,7 +597,7 @@
     -fx-border-color: #c9d9c9;
     -fx-border-radius: 8px;
     -fx-padding: 0 12px;
-    -fx-font-size: 13px;
+    -fx-font-size: 14px;
     -fx-prompt-text-fill: #9a9188;
 }
 
@@ -600,6 +617,8 @@
     -fx-background-radius: 12px;
     -fx-border-color: #d9e3d5;
     -fx-border-radius: 12px;
+    -fx-pref-width: 200px;
+    -fx-pref-height: 390px;
 }
 
 .product-card:hover {
@@ -609,18 +628,38 @@
 
 .product-category {
     -fx-text-fill: #64806c;
-    -fx-font-size: 11px;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
 }
 
 .product-name {
     -fx-text-fill: #30251f;
-    -fx-font-size: 16px;
+    -fx-font-size: 17px;
     -fx-font-weight: bold;
+    -fx-wrap-text: true;
+}
+
+.product-count-label {
+    -fx-text-fill: #8a7766;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.product-image-frame {
+    -fx-background-color: #f2e8dc;
+    -fx-background-radius: 8px;
+    -fx-border-color: #e5d8c8;
+    -fx-border-radius: 8px;
+}
+
+.product-image-placeholder {
+    -fx-text-fill: #8a7766;
+    -fx-font-size: 13px;
 }
 
 .product-price {
     -fx-text-fill: #684c37;
-    -fx-font-size: 14px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
 }
 
@@ -657,7 +696,7 @@
 
 .account-list-title {
     -fx-text-fill: #5f534a;
-    -fx-font-size: 12px;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
 }
 
@@ -700,8 +739,57 @@
 
 .order-empty-cart {
     -fx-text-fill: #8a8077;
-    -fx-font-size: 13px;
+    -fx-font-size: 14px;
     -fx-padding: 14px 0;
+}
+
+.order-feedback-message {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 7px 9px;
+    -fx-background-radius: 8px;
+}
+
+.feedback-success {
+    -fx-text-fill: #426849;
+    -fx-background-color: #e9f2e5;
+}
+
+.feedback-error {
+    -fx-text-fill: #8c4f4f;
+    -fx-background-color: #f8e8e6;
+}
+
+.empty-state {
+    -fx-padding: 12px;
+    -fx-background-color: #fbf8f0;
+    -fx-background-radius: 12px;
+    -fx-border-color: #e8dfce;
+    -fx-border-radius: 12px;
+}
+
+.empty-state-icon-frame {
+    -fx-background-color: #f3ecd9;
+    -fx-background-radius: 24px;
+}
+
+.empty-state-icon {
+    -fx-fill: #a77922;
+    -fx-scale-x: 1.2;
+    -fx-scale-y: 1.2;
+}
+
+.empty-state-title {
+    -fx-text-fill: #594735;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.empty-state-description {
+    -fx-text-fill: #8a8077;
+    -fx-font-size: 13px;
+    -fx-alignment: center;
+    -fx-text-alignment: center;
 }
 
 .cart-scroll {
@@ -722,13 +810,14 @@
 
 .cart-item-name {
     -fx-text-fill: #30251f;
-    -fx-font-size: 13px;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
 }
 
 .cart-item-price {
-    -fx-text-fill: #796d63;
-    -fx-font-size: 12px;
+    -fx-text-fill: #695b50;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
 }
 
 .quantity-button {
@@ -750,7 +839,8 @@
 
 .barista-page {
     -fx-background-color: #f6eff8;
-    -fx-font-family: "Segoe UI";
+    -fx-font-family: "Lato";
+    -fx-font-size: 14px;
 }
 
 .barista-page .back-button {
@@ -765,7 +855,7 @@
 
 .barista-brand {
     -fx-text-fill: #ad829f;
-    -fx-font-family: "Georgia";
+    -fx-font-family: "Cormorant Garamond";
     -fx-font-size: 50px;
     -fx-font-weight: bold;
 }
@@ -778,16 +868,17 @@
 
 .barista-title {
     -fx-text-fill: #765f80;
-    -fx-font-family: "Georgia";
+    -fx-font-family: "Cormorant Garamond";
     -fx-font-size: 42px;
     -fx-font-weight: bold;
     -fx-alignment: center;
 }
 
 .barista-description {
-    -fx-text-fill: #796d79;
-    -fx-font-size: 18px;
+    -fx-text-fill: #665b69;
+    -fx-font-size: 19px;
     -fx-alignment: center;
+    -fx-font-weight: bold;
 }
 
 .barista-queue-summary {
@@ -812,12 +903,12 @@
 }
 
 .queue-counter-title {
-    -fx-font-size: 13px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
 }
 
 .queue-counter-count {
-    -fx-font-family: "Georgia";
+    -fx-font-family: "Cormorant Garamond";
     -fx-font-size: 27px;
     -fx-font-weight: bold;
 }
@@ -862,7 +953,8 @@
     -fx-border-color: #d4c6dc;
     -fx-border-radius: 18px;
     -fx-text-fill: #765f80;
-    -fx-font-size: 12px;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
     -fx-cursor: hand;
 }
 
@@ -942,20 +1034,21 @@
 }
 
 .ticket-order-number {
-    -fx-text-fill: #948878;
-    -fx-font-size: 10px;
+    -fx-text-fill: #74695d;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
 }
 
 .ticket-time {
-    -fx-text-fill: #948878;
-    -fx-font-size: 11px;
+    -fx-text-fill: #74695d;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
 }
 
 .ticket-table-number {
     -fx-text-fill: #30251f;
-    -fx-font-family: "Georgia";
-    -fx-font-size: 20px;
+    -fx-font-family: "Cormorant Garamond";
+    -fx-font-size: 22px;
     -fx-font-weight: bold;
 }
 
@@ -964,7 +1057,7 @@
     -fx-background-radius: 14px;
     -fx-border-color: transparent;
     -fx-border-width: 0;
-    -fx-font-size: 10px;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
 }
 
@@ -1007,7 +1100,8 @@
 
 .ticket-item-name {
     -fx-text-fill: #493a31;
-    -fx-font-size: 14px;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
 }
 
 .ticket-item-row {
@@ -1085,7 +1179,7 @@
     -fx-border-color: #d4c6dc;
     -fx-border-radius: 8px;
     -fx-text-fill: #5b4963;
-    -fx-font-size: 12px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
     -fx-cursor: hand;
 }
@@ -1153,70 +1247,73 @@
 }
 
 .admin-page {
-    -fx-background-color: #eee2d4;
-    -fx-font-family: "Segoe UI";
+    -fx-background-color: #f4eddb;
+    -fx-font-family: "Lato";
+    -fx-font-size: 14px;
 }
 
 .admin-page .back-button {
-    -fx-border-color: #c7aa8b;
-    -fx-text-fill: #684c37;
+    -fx-border-color: #d8c58a;
+    -fx-text-fill: #715b27;
 }
 
 .admin-page .back-button:hover {
-    -fx-background-color: #e5d6c7;
-    -fx-border-color: #a35d3a;
+    -fx-background-color: #f3e9ce;
+    -fx-border-color: #bd9b36;
 }
 
 .admin-brand {
-    -fx-text-fill: #a35d3a;
-    -fx-font-family: "Georgia";
+    -fx-text-fill: #a77922;
+    -fx-font-family: "Cormorant Garamond";
     -fx-font-size: 50px;
     -fx-font-weight: bold;
 }
 
 .admin-role-label {
-    -fx-text-fill: #684c37;
+    -fx-text-fill: #715b27;
     -fx-font-size: 18px;
     -fx-font-weight: bold;
 }
 
 .admin-title {
-    -fx-text-fill: #9a5d3b;
-    -fx-font-family: "Georgia";
+    -fx-text-fill: #a77922;
+    -fx-font-family: "Cormorant Garamond";
     -fx-font-size: 42px;
     -fx-font-weight: bold;
     -fx-alignment: center;
 }
 
 .admin-description {
-    -fx-text-fill: #796d63;
-    -fx-font-size: 18px;
+    -fx-text-fill: #695b50;
+    -fx-font-size: 19px;
     -fx-alignment: center;
+    -fx-font-weight: bold;
 }
 
 .admin-module-card {
     -fx-background-color: #fffdf9;
     -fx-background-radius: 14px;
-    -fx-border-color: #d9c7b5;
+    -fx-border-color: #e3d7b3;
     -fx-border-radius: 14px;
     -fx-effect: dropshadow(gaussian, rgba(47, 36, 28, 0.08), 10, 0.1, 0, 3);
 }
 
 .admin-module-title {
-    -fx-text-fill: #684c37;
-    -fx-font-family: "Georgia";
-    -fx-font-size: 18px;
+    -fx-text-fill: #715b27;
+    -fx-font-family: "Cormorant Garamond";
+    -fx-font-size: 22px;
     -fx-font-weight: bold;
 }
 
 .admin-module-description {
-    -fx-text-fill: #796d63;
-    -fx-font-size: 12px;
+    -fx-text-fill: #695b50;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
 }
 
 .admin-module-status {
     -fx-text-fill: #9a8878;
-    -fx-font-size: 11px;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
 }
 
@@ -1225,19 +1322,20 @@
 }
 
 .admin-module-card-active:hover {
-    -fx-border-color: #a35d3a;
+    -fx-border-color: #bd9b36;
     -fx-effect: dropshadow(gaussian, rgba(47, 36, 28, 0.16), 14, 0.12, 0, 4);
 }
 
 .admin-module-action {
-    -fx-text-fill: #a35d3a;
-    -fx-font-size: 12px;
+    -fx-text-fill: #a77922;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
 }
 
 .admin-add-button {
     -fx-pref-height: 40px;
-    -fx-background-color: #a35d3a;
+    -fx-font-size: 15px;
+    -fx-background-color: #b5963e;
     -fx-background-radius: 8px;
     -fx-text-fill: white;
     -fx-font-weight: bold;
@@ -1245,7 +1343,7 @@
 }
 
 .admin-add-button:hover {
-    -fx-background-color: #874a2f;
+    -fx-background-color: #9d7d2e;
 }
 
 .admin-product-row {
@@ -1258,25 +1356,27 @@
 
 .admin-product-name {
     -fx-text-fill: #30251f;
-    -fx-font-size: 14px;
+    -fx-font-size: 17px;
     -fx-font-weight: bold;
+    -fx-wrap-text: true;
 }
 
 .admin-product-category {
-    -fx-text-fill: #796d63;
-    -fx-font-size: 11px;
+    -fx-text-fill: #695b50;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
 }
 
 .admin-product-price {
-    -fx-text-fill: #684c37;
-    -fx-font-size: 13px;
+    -fx-text-fill: #715b27;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
 }
 
 .admin-product-availability {
     -fx-padding: 5px 8px;
     -fx-background-radius: 12px;
-    -fx-font-size: 10px;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
 }
 
@@ -1291,29 +1391,33 @@
 }
 
 .admin-row-button {
-    -fx-background-color: #eee2d4;
+    -fx-background-color: #f3e9ce;
     -fx-background-radius: 7px;
-    -fx-text-fill: #684c37;
+    -fx-text-fill: #715b27;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
     -fx-cursor: hand;
 }
 
 .password-toggle-text {
     -fx-min-width: 72px;
     -fx-background-color: transparent;
-    -fx-text-fill: #684c37;
-    -fx-font-size: 12px;
+    -fx-text-fill: #715b27;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
     -fx-cursor: hand;
 }
 
 .password-toggle-text:hover {
-    -fx-text-fill: #a35d3a;
+    -fx-text-fill: #a77922;
 }
 
 .admin-delete-button {
     -fx-background-color: #f3dedd;
     -fx-background-radius: 7px;
     -fx-text-fill: #8c4f4f;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
     -fx-cursor: hand;
 }
 
@@ -1328,27 +1432,27 @@
 .admin-order-id {
     -fx-min-width: 42px;
     -fx-text-fill: #9a8878;
-    -fx-font-size: 11px;
+    -fx-font-size: 13px;
     -fx-font-weight: bold;
 }
 
 .admin-order-table {
     -fx-min-width: 54px;
-    -fx-text-fill: #684c37;
-    -fx-font-size: 12px;
+    -fx-text-fill: #715b27;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
 }
 
 .admin-user-role {
     -fx-padding: 6px 10px;
     -fx-background-radius: 14px;
-    -fx-font-size: 11px;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
 }
 
 .admin-user-role-admin {
-    -fx-background-color: #eee2d4;
-    -fx-text-fill: #684c37;
+    -fx-background-color: #f3e9ce;
+    -fx-text-fill: #715b27;
 }
 
 .admin-user-role-waiter {
@@ -1366,12 +1470,12 @@
     -fx-background-color: #fffdf9;
     -fx-background-radius: 10px;
     -fx-text-fill: #796d63;
-    -fx-font-size: 13px;
+    -fx-font-size: 16px;
 }
 
 .admin-report-date {
     -fx-text-fill: #796d63;
-    -fx-font-size: 12px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
 }
 
@@ -1393,6 +1497,11 @@
     -fx-border-color: #a9c6a4;
 }
 
+.report-payments {
+    -fx-background-color: #e9edf4;
+    -fx-border-color: #c1cbd8;
+}
+
 .report-cancelled {
     -fx-background-color: #fff5f4;
     -fx-border-color: #dfbaba;
@@ -1400,14 +1509,14 @@
 
 .report-metric-title {
     -fx-text-fill: #796d63;
-    -fx-font-size: 12px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
 }
 
 .report-metric-value {
     -fx-text-fill: #30251f;
-    -fx-font-family: "Georgia";
-    -fx-font-size: 23px;
+    -fx-font-family: "Cormorant Garamond";
+    -fx-font-size: 25px;
     -fx-font-weight: bold;
 }
 
@@ -1415,13 +1524,18 @@
     -fx-text-fill: #3f6144;
 }
 
+.report-payments .report-metric-value {
+    -fx-text-fill: #536982;
+}
+
 .report-cancelled .report-metric-value {
     -fx-text-fill: #8c4f4f;
 }
 
 .report-metric-detail {
-    -fx-text-fill: #796d63;
-    -fx-font-size: 10px;
+    -fx-text-fill: #695b50;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
 }
 
 .admin-report-products {
@@ -1433,9 +1547,9 @@
 }
 
 .admin-report-section-title {
-    -fx-text-fill: #684c37;
-    -fx-font-family: "Georgia";
-    -fx-font-size: 19px;
+    -fx-text-fill: #715b27;
+    -fx-font-family: "Cormorant Garamond";
+    -fx-font-size: 21px;
     -fx-font-weight: bold;
 }
 
@@ -1443,6 +1557,59 @@
     -fx-padding: 9px 10px;
     -fx-background-color: #faf7f2;
     -fx-background-radius: 7px;
+}
+
+.admin-report-details {
+    -fx-control-inner-background: #faf7f2;
+    -fx-text-fill: #493a31;
+    -fx-font-family: "Lato";
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-border-color: #e1d4c7;
+    -fx-border-radius: 7px;
+    -fx-background-radius: 7px;
+}
+
+.daily-report-page .admin-title {
+    -fx-font-size: 44px;
+}
+
+.daily-report-page .admin-description {
+    -fx-font-size: 20px;
+}
+
+.daily-report-page .input-field {
+    -fx-pref-height: 48px;
+    -fx-font-size: 16px;
+}
+
+.daily-report-page .admin-add-button {
+    -fx-pref-height: 48px;
+    -fx-font-size: 16px;
+}
+
+.daily-report-page .admin-report-date {
+    -fx-font-size: 17px;
+}
+
+.daily-report-page .report-metric-title {
+    -fx-font-size: 17px;
+}
+
+.daily-report-page .report-metric-value {
+    -fx-font-size: 27px;
+}
+
+.daily-report-page .report-metric-detail {
+    -fx-font-size: 15px;
+}
+
+.daily-report-page .admin-report-section-title {
+    -fx-font-size: 23px;
+}
+
+.daily-report-page .admin-report-details {
+    -fx-font-size: 16px;
 }
 
 .order-total-caption {
@@ -1467,7 +1634,7 @@
 
 .table-popup .header-panel .label {
     -fx-text-fill: #315c37;
-    -fx-font-family: "Georgia";
+    -fx-font-family: "Cormorant Garamond";
     -fx-font-size: 19px;
     -fx-font-weight: bold;
 }
@@ -1487,5 +1654,13 @@
 
 .table-popup-message {
     -fx-text-fill: #64806c;
-    -fx-font-size: 12px;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.tables-page .button,
+.order-page .button,
+.barista-page .button,
+.admin-page .button {
+    -fx-font-weight: bold;
 }

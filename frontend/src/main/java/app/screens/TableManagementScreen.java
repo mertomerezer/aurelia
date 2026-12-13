@@ -1,5 +1,6 @@
-package screens;
+package app.screens;
 
+import app.ui.EmptyState;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
@@ -34,7 +35,7 @@ public class TableManagementScreen extends BorderPane {
         this.tableFilePath = Objects.requireNonNull(tableFilePath, "tableFilePath");
         Objects.requireNonNull(onBack, "onBack");
         getStyleClass().add("admin-page");
-        setPadding(new Insets(24, 32, 28, 32));
+        setPadding(new Insets(24, 32, 24, 32));
 
         Button backButton = new Button("‹");
         backButton.getStyleClass().add("back-button");
@@ -49,7 +50,7 @@ public class TableManagementScreen extends BorderPane {
         HBox navigation = new HBox(backButton);
         navigation.setAlignment(Pos.CENTER_LEFT);
         header.getChildren().add(navigation);
-        StackPane.setAlignment(navigation, Pos.CENTER_LEFT);
+        StackPane.setAlignment(navigation, Pos.TOP_LEFT);
         header.setPadding(new Insets(0, 0, 24, 0));
         header.setMaxWidth(Double.MAX_VALUE);
         setTop(header);
@@ -99,8 +100,8 @@ public class TableManagementScreen extends BorderPane {
         }
         for (int index = 0; index < count; index++) tableList.getChildren().add(createTableRow(tables[index]));
         if (tableService.getTableCount() == 0) {
-            Label empty = new Label("Henüz masa eklenmedi.");
-            empty.getStyleClass().add("admin-description");
+            VBox empty = EmptyState.create("Henüz masa yok", "Masa ekleyince garson ekranında görünür.");
+            empty.getStyleClass().add("admin-empty-state");
             tableList.getChildren().add(empty);
         }
     }

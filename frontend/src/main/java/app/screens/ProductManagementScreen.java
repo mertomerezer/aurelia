@@ -1,5 +1,6 @@
-package screens;
+package app.screens;
 
+import app.ui.EmptyState;
 import app.menu.MenuStore;
 import app.menu.MenuStore.MenuProduct;
 import app.menu.MenuStore.ProductDraft;
@@ -37,7 +38,7 @@ public class ProductManagementScreen extends BorderPane {
         this.menuStore = Objects.requireNonNull(menuStore, "menuStore");
         Objects.requireNonNull(onBack, "onBack");
         getStyleClass().add("admin-page");
-        setPadding(new Insets(24, 32, 28, 32));
+        setPadding(new Insets(24, 32, 24, 32));
 
         Button backButton = new Button("‹");
         backButton.getStyleClass().add("back-button");
@@ -52,7 +53,7 @@ public class ProductManagementScreen extends BorderPane {
         HBox navigation = new HBox(backButton);
         navigation.setAlignment(Pos.CENTER_LEFT);
         header.getChildren().add(navigation);
-        StackPane.setAlignment(navigation, Pos.CENTER_LEFT);
+        StackPane.setAlignment(navigation, Pos.TOP_LEFT);
         header.setPadding(new Insets(0, 0, 24, 0));
         header.setMaxWidth(Double.MAX_VALUE);
         setTop(header);
@@ -101,8 +102,10 @@ public class ProductManagementScreen extends BorderPane {
         }
 
         if (productList.getChildren().isEmpty()) {
-            Label empty = new Label("Aramayla eşleşen ürün bulunamadı.");
-            empty.getStyleClass().add("admin-description");
+            VBox empty = query.isEmpty()
+                    ? EmptyState.create("Menüde ürün yok", "Yeni ürün ekleyerek menüyü oluşturmaya başlayabilirsin.")
+                    : EmptyState.create("Ürün bulunamadı", "Başka bir ürün adı veya kategori deneyebilirsin.");
+            empty.getStyleClass().add("admin-empty-state");
             productList.getChildren().add(empty);
         }
     }
@@ -110,8 +113,12 @@ public class ProductManagementScreen extends BorderPane {
     private HBox createProductRow(MenuProduct product) {
         Label name = new Label(product.name());
         name.getStyleClass().add("admin-product-name");
+        name.setWrapText(true);
+        name.setMaxWidth(260);
         Label category = new Label(product.category());
         category.getStyleClass().add("admin-product-category");
+        category.setWrapText(true);
+        category.setMaxWidth(260);
         Label price = new Label(formatPrice(product.price()));
         price.getStyleClass().add("admin-product-price");
         Label availability = new Label(product.available() ? "Satışta" : "Satış dışı");

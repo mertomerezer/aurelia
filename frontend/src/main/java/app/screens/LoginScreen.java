@@ -1,11 +1,17 @@
-package screens;
+package app.screens;
 
+import app.ui.BrandLogo;
+import app.ui.HoverAnimator;
 import model.Role;
 import service.AuthResult;
 import service.AuthService;
 import javafx.geometry.Pos;
 import javafx.geometry.Insets;
 import javafx.animation.FillTransition;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
 import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
 import javafx.scene.control.Button;
@@ -18,26 +24,53 @@ import javafx.scene.shape.SVGPath;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Rectangle;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.ObjectProperty;
 import javafx.util.Duration;
 import java.util.Objects;
+import java.util.Locale;
 import java.util.function.Consumer;
 
 public class LoginScreen extends StackPane {
     private FillTransition backgroundTransition;
+    private FillTransition brandBackgroundTransition;
+    private Timeline brandTextTransition;
     private final AuthService authService;
 
-    public LoginScreen(AuthService authService, Consumer<String> onLogin) {
+    public LoginScreen(AuthService authService, Consumer<Role> onLogin) {
         this.authService = Objects.requireNonNull(authService, "authService");
         Objects.requireNonNull(onLogin, "onLogin");
         Label brand = new Label("A U R E L I A");
         brand.getStyleClass().add("brand-name");
+        brand.setTextFill(Color.web("#a77922"));
         Label brandSubtitle = new Label("R O A S T E R Y");
         brandSubtitle.getStyleClass().add("brand-subtitle");
+        brandSubtitle.setTextFill(Color.web("#a77922"));
+        VBox wordmark = new VBox(2, brand, brandSubtitle);
+        wordmark.setAlignment(Pos.CENTER_LEFT);
 
-        VBox brandLockup = new VBox(2, brand, brandSubtitle);
+        javafx.scene.image.ImageView emblem = BrandLogo.createEmblem(136);
+        HBox brandContent = new HBox(18, emblem, wordmark);
+        brandContent.setAlignment(Pos.CENTER);
+        brandContent.setPadding(new Insets(14, 18, 14, 18));
+        brandContent.setMaxWidth(Double.MAX_VALUE);
+        Rectangle brandPanel = new Rectangle();
+        brandPanel.setManaged(false);
+        brandPanel.setMouseTransparent(true);
+        brandPanel.setArcWidth(32);
+        brandPanel.setArcHeight(32);
+        brandPanel.setFill(Color.web("#f5ecd9"));
+        brandPanel.widthProperty().bind(brandContent.widthProperty());
+        brandPanel.heightProperty().bind(brandContent.heightProperty());
+        StackPane brandLockup = new StackPane(brandPanel, brandContent);
         brandLockup.setAlignment(Pos.CENTER);
         brandLockup.setMaxWidth(Double.MAX_VALUE);
         brandLockup.getStyleClass().add("brand-lockup");
+        ObjectProperty<Color> brandTextColor = new SimpleObjectProperty<>(Color.web("#a77922"));
+        brandTextColor.addListener((observable, oldColor, newColor) -> {
+            brand.setTextFill(newColor);
+            brandSubtitle.setTextFill(newColor);
+        });
 
         Label roleLabel = new Label("Rolünü seç");
         roleLabel.getStyleClass().add("field-label");
@@ -52,16 +85,25 @@ public class LoginScreen extends StackPane {
         Rectangle background = new Rectangle();
         background.widthProperty().bind(widthProperty());
         background.heightProperty().bind(heightProperty());
-        background.setFill(Color.web("#f4efe7"));
+        background.setFill(Color.web("#f4e9c9"));
 
         adminRole.selectedProperty().addListener((observable, wasSelected, isSelected) -> {
-            if (isSelected) animateBackground(background, "#eee2d4");
+            if (isSelected) {
+                animateBackground(background, "#efe5c4");
+                animateBrand(brandPanel, brandTextColor, "#f6efd9", "#a77922");
+            }
         });
         waiterRole.selectedProperty().addListener((observable, wasSelected, isSelected) -> {
-            if (isSelected) animateBackground(background, "#e1ecdf");
+            if (isSelected) {
+                animateBackground(background, "#e1ecdf");
+                animateBrand(brandPanel, brandTextColor, "#edf4eb", "#64806c");
+            }
         });
         baristaRole.selectedProperty().addListener((observable, wasSelected, isSelected) -> {
-            if (isSelected) animateBackground(background, "#f6eff8");
+            if (isSelected) {
+                animateBackground(background, "#f6eff8");
+                animateBrand(brandPanel, brandTextColor, "#f6f0f7", "#ad829f");
+            }
         });
 
         Label usernameLabel = new Label("Kullanıcı adı");
@@ -116,6 +158,7 @@ public class LoginScreen extends StackPane {
         passwordInput.getChildren().add(togglePasswordButton);
 
         Button loginButton = new Button("Giriş yap");
+        HoverAnimator.install(loginButton, 1.015);
         loginButton.getStyleClass().add("primary-button");
         loginButton.setMaxWidth(Double.MAX_VALUE);
         loginButton.setDefaultButton(true);
@@ -168,7 +211,7 @@ public class LoginScreen extends StackPane {
             }
 
             loginMessage.setText("");
-            onLogin.accept(selectedRole.getText());
+            onLogin.accept(chosenRole);
         });
 
         VBox card = new VBox(12,
@@ -210,7 +253,10 @@ public class LoginScreen extends StackPane {
     }
 
     private Role roleForSelection(String selectedRole) {
-        return switch (selectedRole) {
+        if (selectedRole == null) {
+            return null;
+        }
+        return switch (selectedRole.trim().toUpperCase(Locale.ROOT)) {
             case "ADMIN" -> Role.ADMIN;
             case "GARSON" -> Role.WAITER;
             case "BARISTA" -> Role.KITCHEN_BARISTA;
@@ -247,6 +293,7 @@ public class LoginScreen extends StackPane {
         option.setMinHeight(66);
         option.setMaxHeight(66);
         option.getStyleClass().addAll("role-option", roleStyle);
+        HoverAnimator.install(option, 1.025);
         HBox.setHgrow(option, javafx.scene.layout.Priority.ALWAYS);
         return option;
     }
@@ -259,6 +306,27 @@ public class LoginScreen extends StackPane {
                 Duration.millis(450), background, (Color) background.getFill(), Color.web(targetColor)
         );
         backgroundTransition.play();
+    }
+
+    private void animateBrand(
+            Rectangle brandPanel,
+            ObjectProperty<Color> brandTextColor,
+            String targetBackground,
+            String targetText
+    ) {
+        if (brandBackgroundTransition != null) brandBackgroundTransition.stop();
+        brandBackgroundTransition = new FillTransition(
+                Duration.millis(450), brandPanel,
+                (Color) brandPanel.getFill(), Color.web(targetBackground)
+        );
+        brandBackgroundTransition.play();
+
+        if (brandTextTransition != null) brandTextTransition.stop();
+        brandTextTransition = new Timeline(new KeyFrame(
+                Duration.millis(450),
+                new KeyValue(brandTextColor, Color.web(targetText), Interpolator.EASE_BOTH)
+        ));
+        brandTextTransition.play();
     }
 
     private void setLoginButtonRole(Button loginButton, String role) {

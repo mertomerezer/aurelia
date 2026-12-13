@@ -1,12 +1,17 @@
-package screens;
+package app.screens;
 
 import app.orders.OrderStore;
+import app.ui.EmptyState;
+import app.ui.HoverAnimator;
+import javafx.animation.FadeTransition;
+import javafx.animation.ScaleTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.input.KeyCode;
 import javafx.scene.Group;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
@@ -39,6 +44,7 @@ public class WaiterTablesScreen extends VBox {
     private final Button changeStatusButton = new Button();
     private final Button orderButton = new Button("Sipariş ekranına geç");
     private int selectedTableNumber = -1;
+    private int animatedTableNumber = -1;
 
     public WaiterTablesScreen(
             TableService tableService,
@@ -55,12 +61,13 @@ public class WaiterTablesScreen extends VBox {
 
         getStyleClass().add("tables-page");
         setSpacing(16);
-        setPadding(new Insets(22, 32, 22, 32));
+        setPadding(new Insets(24, 32, 24, 32));
 
         Label brand = new Label("AURELIA ROASTERY");
         brand.getStyleClass().add("tables-brand");
         Label description = new Label("Masa seçerek sipariş giriniz.");
         description.getStyleClass().add("tables-description");
+        description.setWrapText(true);
         VBox heading = new VBox(6, brand, description);
         heading.setAlignment(Pos.CENTER);
         heading.setMaxWidth(Double.MAX_VALUE);
@@ -77,6 +84,13 @@ public class WaiterTablesScreen extends VBox {
         tableGrid.setVgap(12);
         tableGrid.setPrefWrapLength(650);
         tableGrid.setMaxWidth(Double.MAX_VALUE);
+        tableGrid.setPadding(new Insets(10));
+
+        ScrollPane tableScroll = new ScrollPane(tableGrid);
+        tableScroll.setFitToWidth(true);
+        tableScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        tableScroll.getStyleClass().add("ready-orders-scroll");
+        VBox.setVgrow(tableScroll, Priority.ALWAYS);
 
         Label availableLegend = new Label("Boş");
         availableLegend.getStyleClass().addAll("legend-item", "legend-available");
@@ -85,7 +99,7 @@ public class WaiterTablesScreen extends VBox {
         HBox legend = new HBox(12, availableLegend, occupiedLegend);
         legend.setAlignment(Pos.CENTER);
 
-        VBox tableArea = new VBox(16, tableGrid, legend);
+        VBox tableArea = new VBox(12, tableScroll, legend);
         HBox.setHgrow(tableArea, Priority.ALWAYS);
         VBox.setVgrow(tableArea, Priority.ALWAYS);
 
@@ -118,6 +132,8 @@ public class WaiterTablesScreen extends VBox {
         tableOrdersSection.setManaged(false);
 
         actionMessage.getStyleClass().add("table-selection-message");
+        actionMessage.setWrapText(true);
+        actionMessage.setMaxWidth(Double.MAX_VALUE);
         selectedTablePanel.getStyleClass().add("selected-table-panel");
         selectedTablePanel.setAlignment(Pos.TOP_LEFT);
         selectedTablePanel.setPrefWidth(240);
@@ -152,9 +168,8 @@ public class WaiterTablesScreen extends VBox {
         }
 
         if (tableService.getTableCount() == 0) {
-            Label emptyState = new Label("Henüz masa kaydı bulunamadı.");
-            emptyState.getStyleClass().add("tables-description");
-            tableGrid.getChildren().add(emptyState);
+            tableGrid.getChildren().add(EmptyState.create(
+                    "Henüz masa yok", "Masalar eklendiğinde burada listelenecek."));
         }
 
         if (selectedTableNumber > 0) {
@@ -195,12 +210,22 @@ public class WaiterTablesScreen extends VBox {
             card.getChildren().add(pending);
         }
         card.setAlignment(Pos.CENTER_LEFT);
-        card.setPrefSize(170, 104);
+        card.setPrefSize(170, 132);
         card.getStyleClass().addAll("table-card", occupied ? "table-occupied" : "table-available");
+        HoverAnimator.install(card, 1.02);
+        card.setFocusTraversable(true);
+        card.setAccessibleText("Masa " + tableNumber + (occupied ? ", dolu" : ", boş"));
+        if (tableNumber == animatedTableNumber) animateTableStatus(card);
         if (tableNumber == selectedTableNumber) {
             card.getStyleClass().add("table-card-selected");
         }
         card.setOnMouseClicked(event -> selectTable(tableNumber));
+        card.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ENTER || event.getCode() == KeyCode.SPACE) {
+                selectTable(tableNumber);
+                event.consume();
+            }
+        });
         return card;
     }
 
@@ -231,6 +256,19 @@ public class WaiterTablesScreen extends VBox {
         selectedTablePanel.setVisible(true);
         selectedTablePanel.setManaged(true);
         refreshTableCards();
+    }
+
+    private void animateTableStatus(javafx.scene.Node card) {
+        FadeTransition fade = new FadeTransition(javafx.util.Duration.millis(220), card);
+        fade.setFromValue(0.75);
+        fade.setToValue(1.0);
+        fade.play();
+        ScaleTransition scale = new ScaleTransition(javafx.util.Duration.millis(220), card);
+        scale.setFromX(0.97);
+        scale.setFromY(0.97);
+        scale.setToX(1.0);
+        scale.setToY(1.0);
+        scale.play();
     }
 
     private void updateSelectedTablePanel() {
@@ -277,9 +315,8 @@ public class WaiterTablesScreen extends VBox {
         }
 
         if (displayedItemCount == 0) {
-            Label empty = new Label("Bu masada henüz sipariş yok.");
-            empty.getStyleClass().add("order-empty-cart");
-            tableOrdersList.getChildren().add(empty);
+            tableOrdersList.getChildren().add(EmptyState.create(
+                    "Henüz sipariş yok", "Bu masaya gönderilen siparişler burada görünür."));
         }
         tableOrdersSection.setVisible(true);
         tableOrdersSection.setManaged(true);
@@ -303,7 +340,7 @@ public class WaiterTablesScreen extends VBox {
             deliveredButton.getStyleClass().add("delivery-confirm-button");
             deliveredButton.setOnAction(event -> {
                 if (orderStore.markItemDelivered(selectedTableNumber, item.id())) {
-                    actionMessage.setText(item.productName() + " teslim edildi olarak işaretlendi.");
+                    actionMessage.setText("Servis edildi: " + item.productName());
                     updateSelectedTablePanel();
                 }
             });
@@ -341,7 +378,9 @@ public class WaiterTablesScreen extends VBox {
             );
             if (saved) {
                 actionMessage.setText("Masa dolu olarak kaydedildi.");
+                animatedTableNumber = selectedTableNumber;
                 refreshTableCards();
+                animatedTableNumber = -1;
             } else {
                 actionMessage.setText("Masa durumu kaydedilemedi.");
             }
