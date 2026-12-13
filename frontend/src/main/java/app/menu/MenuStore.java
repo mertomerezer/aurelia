@@ -5,6 +5,8 @@ import model.ProductCategory;
 import service.ProductService;
 
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Objects;
 
 /** Frontend adapter. ProductService and its custom linked list are the source of truth. */
@@ -14,12 +16,15 @@ public final class MenuStore {
 
     private final ProductService productService;
     private final String filePath;
+    private final Path imageDirectory;
     private String lastErrorMessage = "";
 
     public MenuStore(ProductService productService, String filePath) {
         this.productService = Objects.requireNonNull(productService, "productService");
         if (filePath == null || filePath.isBlank()) throw new IllegalArgumentException("Ürün dosya yolu gerekli.");
         this.filePath = filePath;
+        Path productFile = Path.of(filePath).toAbsolutePath().normalize();
+        this.imageDirectory = productFile.getParent().resolve("products-image");
 
         if (!productService.loadFromFile(filePath)) {
             throw new IllegalStateException(productService.getLastErrorMessage());
@@ -31,6 +36,16 @@ public final class MenuStore {
 
     public synchronized String getLastErrorMessage() {
         return lastErrorMessage;
+    }
+
+    /** Returns the URI for a product-ID-named image, or null if no image is installed. */
+    public synchronized String getProductImageUri(int productId) {
+        String[] extensions = {"jpeg", "jpg", "png", "webp"};
+        for (String extension : extensions) {
+            Path image = imageDirectory.resolve(productId + "." + extension);
+            if (Files.isRegularFile(image)) return image.toUri().toString();
+        }
+        return null;
     }
 
     public synchronized MenuProduct[] getProducts() {

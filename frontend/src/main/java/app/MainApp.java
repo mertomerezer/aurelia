@@ -3,43 +3,68 @@ package app;
 import app.orders.OrderStore;
 import app.menu.MenuStore;
 import javafx.application.Application;
+import javafx.animation.FadeTransition;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Alert;
 import javafx.scene.Scene;
+import javafx.scene.Parent;
 import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 import model.CafeTable;
+import model.Role;
 import service.TableService;
 import service.OrderService;
+import service.PaymentService;
+import service.DailyReportService;
 import service.ProductService;
 import service.AuthService;
 import persistence.UserFileStore;
 import structures.CafeTableList;
 import structures.UserLinkedList;
-import screens.LoginScreen;
-import screens.OrderEntryScreen;
-import screens.WaiterTablesScreen;
-import screens.BaristaOrdersScreen;
-import screens.AdminDashboardScreen;
-import screens.ProductManagementScreen;
-import screens.TableManagementScreen;
-import screens.DailyReportScreen;
-import screens.UserManagementScreen;
+import app.screens.LoginScreen;
+import app.screens.OrderEntryScreen;
+import app.screens.WaiterTablesScreen;
+import app.screens.BaristaOrdersScreen;
+import app.screens.AdminDashboardScreen;
+import app.screens.ProductManagementScreen;
+import app.screens.TableManagementScreen;
+import app.screens.DailyReportScreen;
+import app.screens.UserManagementScreen;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
 
 public class MainApp extends Application {
     private AuthService authService;
+    private DailyReportService dailyReportService;
+    private String paymentFilePath;
 
     @Override
     public void start(Stage stage) {
+        loadBundledFonts();
         Path tableFile = resolveTableFile();
         TableService tableService = createTableService(tableFile);
-        OrderStore orderStore = new OrderStore(new OrderService(), resolveOrderFile().toString());
+        OrderService orderService = new OrderService();
+        String orderFilePath = resolveOrderFile().toString();
+        paymentFilePath = resolvePaymentFile().toString();
+        PaymentService paymentService = new PaymentService(orderService);
+        if (!paymentService.loadPaymentsFromFile(paymentFilePath)) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Ödemeler yüklenemedi");
+            alert.setHeaderText("Ödeme dosyası okunamadı.");
+            alert.setContentText(paymentFilePath);
+            alert.showAndWait();
+            return;
+        }
+        OrderStore orderStore = new OrderStore(
+                orderService, orderFilePath, paymentService, paymentFilePath);
+        dailyReportService = new DailyReportService(orderService);
         MenuStore menuStore = new MenuStore(new ProductService(), resolveProductFile().toString());
         try {
             authService = new AuthService(new UserLinkedList(), new UserFileStore(resolveUserFile()));
@@ -67,6 +92,23 @@ public class MainApp extends Application {
         stage.setMinHeight(650);
         stage.setScene(scene);
         stage.show();
+    }
+
+    private void loadBundledFonts() {
+        loadBundledFont("/fonts/CormorantGaramond-Regular.ttf");
+        loadBundledFont("/fonts/Lato-Regular.ttf");
+        loadBundledFont("/fonts/Lato-Bold.ttf");
+    }
+
+    private void loadBundledFont(String resourcePath) {
+        try (InputStream fontStream = getClass().getResourceAsStream(resourcePath)) {
+            if (fontStream == null || Font.loadFont(fontStream, 12) == null) {
+                System.err.println("Font yüklenemedi: " + resourcePath);
+            }
+        } catch (IOException exception) {
+            System.err.println("Font yüklenemedi: " + resourcePath);
+            exception.printStackTrace();
+        }
     }
 
     private WritableImage createCoffeeCupIcon() {
@@ -135,21 +177,21 @@ public class MainApp extends Application {
             MenuStore menuStore
     ) {
         return new LoginScreen(authService, selectedRole -> {
-            if (selectedRole.equalsIgnoreCase("Garson")) {
-                stage.getScene().setRoot(createWaiterTablesScreen(
+            if (selectedRole == Role.WAITER) {
+                setRootWithFade(stage.getScene(), createWaiterTablesScreen(
                         stage, tableService, tableFile, orderStore, menuStore
                 ));
-            } else if (selectedRole.equalsIgnoreCase("Barista")) {
-                stage.getScene().setRoot(new BaristaOrdersScreen(orderStore,
+            } else if (selectedRole == Role.KITCHEN_BARISTA) {
+                setRootWithFade(stage.getScene(), new BaristaOrdersScreen(orderStore,
                         () -> {
                             authService.logout();
-                            stage.getScene().setRoot(
+                            setRootWithFade(stage.getScene(),
                                     createLoginScreen(stage, tableService, tableFile, orderStore, menuStore)
                             );
                         }
                 ));
-            } else if (selectedRole.equalsIgnoreCase("Admin")) {
-                stage.getScene().setRoot(createAdminDashboard(
+            } else if (selectedRole == Role.ADMIN) {
+                setRootWithFade(stage.getScene(), createAdminDashboard(
                         stage, tableService, tableFile, orderStore, menuStore
                 ));
             }
@@ -166,38 +208,41 @@ public class MainApp extends Application {
         return new AdminDashboardScreen(
                 () -> {
                     authService.logout();
-                    stage.getScene().setRoot(
+                    setRootWithFade(stage.getScene(),
                             createLoginScreen(stage, tableService, tableFile, orderStore, menuStore)
                     );
                 },
                 module -> {
                     if (module.equals("products")) {
-                        stage.getScene().setRoot(new ProductManagementScreen(menuStore,
-                                () -> stage.getScene().setRoot(
+                        setRootWithFade(stage.getScene(), new ProductManagementScreen(menuStore,
+                                () -> setRootWithFade(stage.getScene(),
                                         createAdminDashboard(
                                                 stage, tableService, tableFile, orderStore, menuStore
                                         )
                                 )
                         ));
                     } else if (module.equals("tables")) {
-                        stage.getScene().setRoot(new TableManagementScreen(tableService, tableFile.toString(),
-                                () -> stage.getScene().setRoot(
+                        setRootWithFade(stage.getScene(), new TableManagementScreen(tableService, tableFile.toString(),
+                                () -> setRootWithFade(stage.getScene(),
                                         createAdminDashboard(
                                                 stage, tableService, tableFile, orderStore, menuStore
                                         )
                                 )
                         ));
                     } else if (module.equals("daily-report")) {
-                        stage.getScene().setRoot(new DailyReportScreen(
-                                () -> stage.getScene().setRoot(
+                        setRootWithFade(stage.getScene(), new DailyReportScreen(
+                                dailyReportService,
+                                paymentFilePath,
+                                resolveReportDirectory(),
+                                () -> setRootWithFade(stage.getScene(),
                                         createAdminDashboard(
                                                 stage, tableService, tableFile, orderStore, menuStore
                                         )
                                 )
                         ));
                     } else if (module.equals("users")) {
-                        stage.getScene().setRoot(new UserManagementScreen(authService,
-                                () -> stage.getScene().setRoot(
+                        setRootWithFade(stage.getScene(), new UserManagementScreen(authService,
+                                () -> setRootWithFade(stage.getScene(),
                                         createAdminDashboard(
                                                 stage, tableService, tableFile, orderStore, menuStore
                                         )
@@ -221,7 +266,7 @@ public class MainApp extends Application {
                 tableFile.toString(),
                 () -> {
                     authService.logout();
-                    stage.getScene().setRoot(
+                    setRootWithFade(stage.getScene(),
                             createLoginScreen(stage, tableService, tableFile, orderStore, menuStore)
                     );
                 },
@@ -230,14 +275,14 @@ public class MainApp extends Application {
                     if (table == null) {
                         return;
                     }
-                    stage.getScene().setRoot(new OrderEntryScreen(
+                    setRootWithFade(stage.getScene(), new OrderEntryScreen(
                             tableNumber,
                             table.isOccupied(),
                             orderStore,
                             menuStore,
-                            () -> true,
-                            () -> completePayment(tableNumber, tableService, tableFile, orderStore),
-                            () -> stage.getScene().setRoot(
+                            () -> orderStore.payTable(tableNumber),
+                            () -> releaseTable(tableNumber, tableService, tableFile),
+                            () -> setRootWithFade(stage.getScene(),
                                     createWaiterTablesScreen(
                                             stage, tableService, tableFile, orderStore, menuStore
                                     )
@@ -247,22 +292,17 @@ public class MainApp extends Application {
         );
     }
 
-    private boolean completePayment(
+    private boolean releaseTable(
             int tableNumber,
             TableService tableService,
-            Path tableFile,
-            OrderStore orderStore
+            Path tableFile
     ) {
         try {
-            boolean saved = tableService.setTableOccupiedAndSave(
+            return tableService.setTableOccupiedAndSave(
                     tableNumber,
                     false,
                     tableFile.toString()
             );
-            if (saved) {
-                orderStore.clearTableOrders(tableNumber);
-            }
-            return saved;
         } catch (IOException exception) {
             Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle("Masa boşaltılamadı");
@@ -271,6 +311,15 @@ public class MainApp extends Application {
             alert.showAndWait();
             return false;
         }
+    }
+
+    private void setRootWithFade(Scene scene, Parent root) {
+        root.setOpacity(0);
+        scene.setRoot(root);
+        FadeTransition fade = new FadeTransition(Duration.millis(180), root);
+        fade.setFromValue(0);
+        fade.setToValue(1);
+        fade.play();
     }
 
     private TableService createTableService(Path tableFile) {
@@ -303,6 +352,22 @@ public class MainApp extends Application {
             return fromProjectRoot;
         }
         return Path.of("..", "data", "orders.txt").toAbsolutePath().normalize();
+    }
+
+    private Path resolvePaymentFile() {
+        Path fromProjectRoot = Path.of("data", "payments.txt").toAbsolutePath().normalize();
+        if (Files.isDirectory(fromProjectRoot.getParent())) {
+            return fromProjectRoot;
+        }
+        return Path.of("..", "data", "payments.txt").toAbsolutePath().normalize();
+    }
+
+    private Path resolveReportDirectory() {
+        Path fromProjectRoot = Path.of("data", "reports").toAbsolutePath().normalize();
+        if (Files.isDirectory(fromProjectRoot.getParent())) {
+            return fromProjectRoot;
+        }
+        return Path.of("..", "data", "reports").toAbsolutePath().normalize();
     }
 
     private Path resolveProductFile() {

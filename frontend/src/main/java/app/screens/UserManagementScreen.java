@@ -1,5 +1,6 @@
-package screens;
+package app.screens;
 
+import app.ui.EmptyState;
 import model.Role;
 import model.User;
 import service.AuthService;
@@ -39,7 +40,7 @@ public class UserManagementScreen extends BorderPane {
         this.authService = Objects.requireNonNull(authService, "authService");
         Objects.requireNonNull(onBack, "onBack");
         getStyleClass().add("admin-page");
-        setPadding(new Insets(24, 32, 28, 32));
+        setPadding(new Insets(24, 32, 24, 32));
 
         Button backButton = new Button("‹");
         backButton.getStyleClass().add("back-button");
@@ -54,7 +55,7 @@ public class UserManagementScreen extends BorderPane {
         HBox navigation = new HBox(backButton);
         navigation.setAlignment(Pos.CENTER_LEFT);
         header.getChildren().add(navigation);
-        StackPane.setAlignment(navigation, Pos.CENTER_LEFT);
+        StackPane.setAlignment(navigation, Pos.TOP_LEFT);
         header.setPadding(new Insets(0, 0, 24, 0));
         header.setMaxWidth(Double.MAX_VALUE);
         setTop(header);
@@ -111,8 +112,10 @@ public class UserManagementScreen extends BorderPane {
             }
         }
         if (userList.getChildren().isEmpty()) {
-            Label empty = new Label("Aramayla eşleşen kullanıcı bulunamadı.");
-            empty.getStyleClass().add("admin-description");
+            VBox empty = query.isEmpty()
+                    ? EmptyState.create("Henüz kullanıcı yok", "Garson veya barista hesabı ekleyebilirsin.")
+                    : EmptyState.create("Kullanıcı bulunamadı", "Başka bir ad, kullanıcı adı veya rol dene.");
+            empty.getStyleClass().add("admin-empty-state");
             userList.getChildren().add(empty);
         }
     }
@@ -120,8 +123,12 @@ public class UserManagementScreen extends BorderPane {
     private HBox createUserRow(UserRow user) {
         Label name = new Label(user.displayName);
         name.getStyleClass().add("admin-product-name");
+        name.setWrapText(true);
+        name.setMaxWidth(260);
         Label username = new Label("@" + user.username);
         username.getStyleClass().add("admin-product-category");
+        username.setWrapText(true);
+        username.setMaxWidth(260);
         VBox identity = new VBox(4, name, username);
         Label role = new Label(user.role);
         role.getStyleClass().addAll("admin-user-role", roleStyle(user.role));

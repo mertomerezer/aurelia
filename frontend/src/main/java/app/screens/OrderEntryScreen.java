@@ -1,8 +1,9 @@
-package screens;
+package app.screens;
 
 import app.orders.OrderStore;
 import app.menu.MenuStore;
 import app.menu.MenuStore.MenuProduct;
+import app.ui.EmptyState;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
@@ -18,9 +19,20 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.Line;
+import javafx.animation.FadeTransition;
+import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+import service.PaymentResult;
 
 
 public class OrderEntryScreen extends BorderPane {
@@ -29,7 +41,7 @@ public class OrderEntryScreen extends BorderPane {
     private final boolean occupiedTable;
     private final OrderStore orderStore;
     private final MenuStore menuStore;
-    private final BooleanSupplier onPaymentRequested;
+    private final Supplier<PaymentResult> onPaymentRequested;
     private final BooleanSupplier onTableReleaseRequested;
     private final Runnable onBack;
     private final FlowPane productGrid = new FlowPane();
@@ -37,8 +49,9 @@ public class OrderEntryScreen extends BorderPane {
     private final VBox cartItems = new VBox(10);
     private final Label totalLabel = new Label();
     private final Label accountTotalLabel = new Label();
-    private final Label emptyCartLabel = new Label("Henüz ürün eklenmedi.");
     private final Label activeCategoryLabel = new Label("Tümü");
+    private final Label productCountLabel = new Label("0 ürün");
+    private final Label cartFeedbackLabel = new Label();
     private final TextField productSearch = new TextField();
     private final Button paymentButton = new Button("Ödeme Al");
     private final Button releaseTableButton = new Button("Masayı boş hale getir");
@@ -47,6 +60,8 @@ public class OrderEntryScreen extends BorderPane {
     private ScrollPane cartScroll;
     private CartNode cartHead;
     private int cartSize;
+    private PauseTransition feedbackPause;
+    private FadeTransition feedbackFade;
 
     private static final class CartNode {
         private final MenuProduct product;
@@ -60,7 +75,7 @@ public class OrderEntryScreen extends BorderPane {
             boolean occupiedTable,
             OrderStore orderStore,
             MenuStore menuStore,
-            BooleanSupplier onPaymentRequested,
+            Supplier<PaymentResult> onPaymentRequested,
             BooleanSupplier onTableReleaseRequested,
             Runnable onBack
     ) {
@@ -73,12 +88,22 @@ public class OrderEntryScreen extends BorderPane {
         this.onBack = java.util.Objects.requireNonNull(onBack, "onBack");
 
         getStyleClass().add("order-page");
-        setPadding(new Insets(22, 28, 24, 28));
+        setPadding(new Insets(24, 32, 24, 32));
 
         setTop(createHeader());
         setCenter(createContent());
         renderProducts();
         renderCart();
+        addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.ESCAPE) {
+                handleEscapeKey();
+                event.consume();
+            } else if (event.isControlDown() && event.getCode() == KeyCode.F) {
+                productSearch.requestFocus();
+                event.consume();
+            }
+        });
+        Platform.runLater(productSearch::requestFocus);
     }
 
     private HBox createHeader() {
@@ -87,13 +112,14 @@ public class OrderEntryScreen extends BorderPane {
         backButton.setAccessibleText("Masa listesine dön");
         backButton.setOnAction(event -> onBack.run());
 
-        Label brand = new Label("AURELIA ROASTERY");
-        brand.getStyleClass().add("order-brand");
-
-        Label tableInfo = new Label("Masa " + tableNumber + "  ·  "
-                + (occupiedTable ? "Ek sipariş" : "Yeni sipariş"));
+        String orderAction = getExistingItems().length > 0
+                ? "Ek sipariş"
+                : "Yeni sipariş";
+        Label tableInfo = new Label("Masa " + tableNumber + "  ·  " + orderAction);
         tableInfo.getStyleClass().add("order-table-info");
 
+        Label brand = new Label("AURELIA ROASTERY");
+        brand.getStyleClass().add("order-brand");
         VBox heading = new VBox(4, brand, tableInfo);
         HBox header = new HBox(18, backButton, heading);
         header.setAlignment(Pos.CENTER_LEFT);
@@ -107,8 +133,11 @@ public class OrderEntryScreen extends BorderPane {
         menuTitle.getStyleClass().add("order-section-title");
         activeCategoryLabel.getStyleClass().add("order-section-subtitle");
         productSearch.setPromptText("Ürün ara...");
+        productSearch.setAccessibleText("Menü ürünlerinde ara");
         productSearch.getStyleClass().add("product-search");
         productSearch.textProperty().addListener((observable, oldValue, newValue) -> renderProducts());
+        productSearch.setOnAction(event -> focusFirstProductButton());
+        productCountLabel.getStyleClass().add("product-count-label");
 
         FlowPane categories = new FlowPane(8, 8,
                 categoryButton("Tümü"),
@@ -122,11 +151,13 @@ public class OrderEntryScreen extends BorderPane {
         productGrid.setVgap(12);
         productGrid.setPrefWrapLength(570);
         productGrid.setAlignment(Pos.TOP_LEFT);
+        productGrid.setPadding(new Insets(10));
 
         ScrollPane menuScroll = new ScrollPane(productGrid);
         menuScroll.setFitToWidth(true);
         menuScroll.getStyleClass().add("order-menu-scroll");
-        VBox menuPanel = new VBox(12, menuTitle, activeCategoryLabel, productSearch, categories, menuScroll);
+        VBox menuPanel = new VBox(12, menuTitle, activeCategoryLabel, productCountLabel,
+                productSearch, categories, menuScroll);
         menuPanel.getStyleClass().add("order-menu-panel");
         HBox.setHgrow(menuPanel, Priority.ALWAYS);
 
@@ -143,6 +174,7 @@ public class OrderEntryScreen extends BorderPane {
     private Button categoryButton(String category) {
         Button button = new Button(category);
         button.getStyleClass().add("category-button");
+        button.setAccessibleText(category + " kategorisindeki ürünleri göster");
         if (category.equals("Tümü")) {
             button.getStyleClass().add("category-button-active");
         }
@@ -155,6 +187,36 @@ public class OrderEntryScreen extends BorderPane {
             renderProducts();
         });
         return button;
+    }
+
+    private void focusFirstProductButton() {
+        if (productGrid.getChildren().isEmpty()) return;
+        javafx.scene.Node first = productGrid.getChildren().get(0);
+        if (first instanceof VBox card && card.getStyleClass().contains("product-card")) {
+            javafx.scene.Node last = card.getChildren().get(card.getChildren().size() - 1);
+            if (last instanceof Button addButton) addButton.requestFocus();
+        }
+    }
+
+    private void handleEscapeKey() {
+        if (!productSearch.getText().isBlank()) {
+            productSearch.clear();
+            return;
+        }
+        if (cartHead == null) {
+            onBack.run();
+            return;
+        }
+
+        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmation.setTitle("Sipariş taslağı");
+        confirmation.setHeaderText("Sepette gönderilmemiş ürünler var.");
+        confirmation.setContentText("Geri dönersen sepet silinecek.");
+        ButtonType discard = new ButtonType("Sepeti sil ve geri dön");
+        ButtonType keepEditing = new ButtonType("Siparişe devam et",
+                javafx.scene.control.ButtonBar.ButtonData.CANCEL_CLOSE);
+        confirmation.getButtonTypes().setAll(discard, keepEditing);
+        if (confirmation.showAndWait().filter(discard::equals).isPresent()) onBack.run();
     }
 
     private VBox createSummaryPanel() {
@@ -177,7 +239,10 @@ public class OrderEntryScreen extends BorderPane {
 
         Label newCartTitle = new Label("Yeni sepet");
         newCartTitle.getStyleClass().add("account-list-title");
-        emptyCartLabel.getStyleClass().add("order-empty-cart");
+        cartFeedbackLabel.getStyleClass().add("order-feedback-message");
+        cartFeedbackLabel.setWrapText(true);
+        cartFeedbackLabel.setVisible(false);
+        cartFeedbackLabel.setManaged(false);
         cartItems.setFillWidth(true);
         cartScroll = new ScrollPane(cartItems);
         cartScroll.setFitToWidth(true);
@@ -218,7 +283,8 @@ public class OrderEntryScreen extends BorderPane {
         releaseTableButton.setOnAction(event -> releaseTable());
 
         VBox summary = new VBox(
-                12, title, table, accountItemsTitle, accountScroll, newCartTitle, cartScroll, totalRow, submitButton,
+                12, title, table, accountItemsTitle, accountScroll, newCartTitle,
+                cartFeedbackLabel, cartScroll, totalRow, submitButton,
                 accountDivider, accountTitle, accountTotalLabel, paymentButton, releaseTableButton
         );
         summary.setPadding(new Insets(22));
@@ -227,28 +293,86 @@ public class OrderEntryScreen extends BorderPane {
     }
 
     private VBox createProductCard(MenuProduct product) {
+        StackPane imageFrame = new StackPane();
+        imageFrame.getStyleClass().add("product-image-frame");
+        imageFrame.setMinSize(168, 168);
+        imageFrame.setPrefSize(168, 168);
+        imageFrame.setMaxSize(168, 168);
+
+        Label imagePlaceholder = new Label("Görsel eklenmemiş");
+        imagePlaceholder.getStyleClass().add("product-image-placeholder");
+        imageFrame.getChildren().add(imagePlaceholder);
+
+        String imageUri = menuStore.getProductImageUri(product.id());
+        if (imageUri != null) {
+            Image image = new Image(imageUri, 360, 360, true, true, true);
+            ImageView imageView = new ImageView(image);
+            imageView.setFitWidth(168);
+            imageView.setFitHeight(168);
+            imageView.setPreserveRatio(false);
+            imageView.setSmooth(true);
+            imageView.setCache(true);
+            Rectangle imageClip = new Rectangle(168, 168);
+            imageClip.setArcWidth(18);
+            imageClip.setArcHeight(18);
+            imageView.setClip(imageClip);
+            imageFrame.getChildren().add(imageView);
+            image.errorProperty().addListener((observable, oldValue, hasError) -> {
+                if (hasError) {
+                    imageFrame.getChildren().remove(imageView);
+                }
+            });
+            image.progressProperty().addListener((observable, oldValue, progress) -> {
+                if (progress.doubleValue() >= 1.0 && !image.isError()) {
+                    showLoadedImage(image, imageView, imagePlaceholder);
+                }
+            });
+            if (image.getProgress() >= 1.0 && !image.isError()) {
+                showLoadedImage(image, imageView, imagePlaceholder);
+            }
+        }
+
         Label category = new Label(product.category());
         category.getStyleClass().add("product-category");
 
         Label name = new Label(product.name());
         name.getStyleClass().add("product-name");
+        name.setWrapText(true);
+        name.setMinHeight(42);
+        name.setPrefHeight(56);
+        name.setMaxHeight(56);
 
         Label price = new Label(formatPrice(product.price()));
         price.getStyleClass().add("product-price");
 
         Button addButton = new Button("+ Ekle");
         addButton.getStyleClass().add("secondary-button");
+        addButton.setAccessibleText("Sepete ekle: " + product.name());
         addButton.setMaxWidth(Double.MAX_VALUE);
         addButton.setOnAction(event -> {
             setCartQuantity(product, cartQuantity(product) + 1);
             renderCart();
+            showCartFeedback(product.name() + " sepete eklendi.", true);
         });
 
-        VBox card = new VBox(8, category, name, price, addButton);
+        VBox card = new VBox(8, imageFrame, category, name, price, addButton);
         card.setPadding(new Insets(16));
-        card.setPrefSize(180, 150);
+        card.setPrefSize(200, 390);
         card.getStyleClass().add("product-card");
         return card;
+    }
+
+    private Rectangle2D squareViewport(Image image) {
+        double size = Math.min(image.getWidth(), image.getHeight());
+        double x = (image.getWidth() - size) / 2.0;
+        double y = (image.getHeight() - size) / 2.0;
+        return new Rectangle2D(x, y, size, size);
+    }
+
+    private void showLoadedImage(Image image, ImageView imageView, Label placeholder) {
+        imageView.setViewport(squareViewport(image));
+        imageView.setVisible(true);
+        placeholder.setVisible(false);
     }
 
     private void renderProducts() {
@@ -257,24 +381,30 @@ public class OrderEntryScreen extends BorderPane {
         String searchTerm = productSearch.getText() == null
                 ? ""
                 : productSearch.getText().trim().toLowerCase(java.util.Locale.forLanguageTag("tr-TR"));
+        int visibleProductCount = 0;
         for (MenuProduct product : menuStore.getAvailableProducts()) {
             boolean categoryMatches = selectedCategory.equals("Tümü") || product.category().equals(selectedCategory);
             boolean searchMatches = searchTerm.isEmpty()
                     || product.name().toLowerCase(java.util.Locale.forLanguageTag("tr-TR")).contains(searchTerm)
                     || product.category().toLowerCase(java.util.Locale.forLanguageTag("tr-TR")).contains(searchTerm);
-            if (categoryMatches && searchMatches) productGrid.getChildren().add(createProductCard(product));
+            if (categoryMatches && searchMatches) {
+                productGrid.getChildren().add(createProductCard(product));
+                visibleProductCount++;
+            }
         }
+        productCountLabel.setText(visibleProductCount + " ürün");
         if (productGrid.getChildren().isEmpty()) {
-            Label noResults = new Label("Aramanla eşleşen ürün bulunamadı.");
-            noResults.getStyleClass().add("order-empty-cart");
-            productGrid.getChildren().add(noResults);
+            productGrid.getChildren().add(EmptyState.create(
+                    "Sonuç bulunamadı", "Başka bir ürün adı veya kategori deneyebilirsin."));
         }
     }
 
     private void renderCart() {
         cartItems.getChildren().clear();
+        if (cartFeedbackLabel.isManaged()) cartItems.getChildren().add(cartFeedbackLabel);
         if (cartHead == null) {
-            cartItems.getChildren().add(emptyCartLabel);
+            cartItems.getChildren().add(EmptyState.create(
+                    "Sepet boş", "Menüden ürün seçip sepete ekleyebilirsin."));
         } else {
             CartNode node = cartHead;
             while (node != null) {
@@ -294,6 +424,34 @@ public class OrderEntryScreen extends BorderPane {
         updateAccountTotal();
     }
 
+    private void showCartFeedback(String message, boolean success) {
+        if (feedbackPause != null) feedbackPause.stop();
+        if (feedbackFade != null) feedbackFade.stop();
+        cartFeedbackLabel.getStyleClass().removeAll("feedback-success", "feedback-error");
+        cartFeedbackLabel.getStyleClass().add(success ? "feedback-success" : "feedback-error");
+        cartFeedbackLabel.setText(message);
+        cartFeedbackLabel.setOpacity(1.0);
+        cartFeedbackLabel.setVisible(true);
+        cartFeedbackLabel.setManaged(true);
+        cartItems.getChildren().remove(cartFeedbackLabel);
+        cartItems.getChildren().add(0, cartFeedbackLabel);
+        cartScroll.setVvalue(0.0);
+
+        feedbackPause = new PauseTransition(javafx.util.Duration.seconds(1.8));
+        feedbackPause.setOnFinished(event -> {
+            feedbackFade = new FadeTransition(javafx.util.Duration.millis(250), cartFeedbackLabel);
+            feedbackFade.setToValue(0.0);
+            feedbackFade.setOnFinished(fadeEvent -> {
+                cartItems.getChildren().remove(cartFeedbackLabel);
+                cartFeedbackLabel.setVisible(false);
+                cartFeedbackLabel.setManaged(false);
+                cartFeedbackLabel.setOpacity(1.0);
+            });
+            feedbackFade.play();
+        });
+        feedbackPause.play();
+    }
+
     private void renderAccountItems() {
         accountItems.getChildren().clear();
         int itemCount = 0;
@@ -306,9 +464,8 @@ public class OrderEntryScreen extends BorderPane {
             }
         }
         if (itemCount == 0) {
-            Label empty = new Label("Henüz gönderilmiş sipariş yok.");
-            empty.getStyleClass().add("order-empty-cart");
-            accountItems.getChildren().add(empty);
+            accountItems.getChildren().add(EmptyState.create(
+                    "Henüz sipariş yok", "Gönderilen siparişler burada görünecek."));
         }
     }
 
@@ -361,11 +518,14 @@ public class OrderEntryScreen extends BorderPane {
     private HBox createCartRow(MenuProduct product, int quantity) {
         Label itemName = new Label(product.name());
         itemName.getStyleClass().add("cart-item-name");
+        itemName.setWrapText(true);
+        itemName.setMaxWidth(180);
         Label linePrice = new Label(formatPrice(product.price() * quantity));
         linePrice.getStyleClass().add("cart-item-price");
 
         Button minusButton = new Button("−");
         minusButton.getStyleClass().add("quantity-button");
+        minusButton.setAccessibleText(product.name() + " miktarını azalt");
         minusButton.setOnAction(event -> {
             if (quantity <= 1) {
                 setCartQuantity(product, 0);
@@ -379,6 +539,7 @@ public class OrderEntryScreen extends BorderPane {
         quantityLabel.getStyleClass().add("cart-quantity");
         Button plusButton = new Button("+");
         plusButton.getStyleClass().add("quantity-button");
+        plusButton.setAccessibleText(product.name() + " miktarını artır");
         plusButton.setOnAction(event -> {
             setCartQuantity(product, quantity + 1);
             renderCart();
@@ -420,12 +581,8 @@ public class OrderEntryScreen extends BorderPane {
         cartHead = null;
         cartSize = 0;
         renderCart();
-
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Sipariş gönderildi");
-        alert.setHeaderText("Sipariş Barista kuyruğuna eklendi.");
-        alert.setContentText("Masa " + tableNumber + " için " + productLineCount + " ürün satırı gönderildi.");
-        alert.showAndWait();
+        showCartFeedback("Masa " + tableNumber + " için " + productLineCount
+                + " ürün satırı barista kuyruğuna gönderildi.", true);
     }
 
     private void updateAccountTotal() {
@@ -578,19 +735,23 @@ public class OrderEntryScreen extends BorderPane {
         confirmation.getButtonTypes().setAll(confirmButton, cancelButton);
 
         if (confirmation.showAndWait().filter(confirmButton::equals).isPresent()) {
-            if (onPaymentRequested.getAsBoolean()) {
+            PaymentResult paymentResult = onPaymentRequested.get();
+            if (paymentResult != null && paymentResult.isSuccessful()) {
                 paymentReceived = true;
                 updateAccountTotal();
                 Alert success = new Alert(Alert.AlertType.INFORMATION);
                 success.setTitle("Ödeme alındı");
                 success.setHeaderText("Ödeme alındı.");
-                success.setContentText("Masayı boşaltmak için yanındaki butona bas.");
+                success.setContentText(paymentResult.getMessage()
+                        + " Masayı boşaltmak için aşağıdaki ‘Masayı boş hale getir’ butonuna bas.");
                 success.showAndWait();
             } else {
                 Alert error = new Alert(Alert.AlertType.ERROR);
-                error.setTitle("Masa kapatılamadı");
-                error.setHeaderText("Masa boş duruma alınamadı.");
-                error.setContentText("Lütfen tekrar dene.");
+                error.setTitle("Ödeme alınamadı");
+                error.setHeaderText("Ödeme işlemi tamamlanamadı.");
+                error.setContentText(paymentResult == null
+                        ? "Ödeme servisi sonuç döndürmedi."
+                        : paymentResult.getMessage());
                 error.showAndWait();
             }
         }

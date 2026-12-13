@@ -7,6 +7,7 @@ import structures.OrderItemNode;
 public class Order {
     private int orderId;
     private int tableNumber;
+    private int paymentId;
     private LocalDateTime createdAt;
     private OrderStatus status;
     private final OrderItemList items = new OrderItemList();
@@ -26,6 +27,21 @@ public class Order {
 
     public int getTableNumber() {
         return tableNumber;
+    }
+
+    public int getPaymentId() {
+        return paymentId;
+    }
+
+    public boolean isPaid() {
+        return paymentId > 0;
+    }
+
+    public void setPaymentId(int paymentId) {
+        if (paymentId < 0) {
+            throw new IllegalArgumentException("Ödeme numarası negatif olamaz.");
+        }
+        this.paymentId = paymentId;
     }
 
     public LocalDateTime getCreatedAt() {

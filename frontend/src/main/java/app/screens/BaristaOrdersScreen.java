@@ -1,6 +1,10 @@
-package screens;
+package app.screens;
 
+import app.ui.HoverAnimator;
+import app.ui.EmptyState;
 import app.orders.OrderStore;
+import javafx.animation.FadeTransition;
+import javafx.animation.ScaleTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.input.KeyCode;
@@ -41,12 +45,13 @@ public class BaristaOrdersScreen extends BorderPane {
     private final Label preparingCount = new Label("0");
     private final Label readyCount = new Label("0");
     private String selectedFilter = ALL;
+    private long[] seenItemIds = new long[0];
 
     public BaristaOrdersScreen(OrderStore orderStore, Runnable onBack) {
         this.orderStore = Objects.requireNonNull(orderStore, "orderStore");
         Objects.requireNonNull(onBack, "onBack");
         getStyleClass().add("barista-page");
-        setPadding(new Insets(24, 32, 28, 32));
+        setPadding(new Insets(24, 32, 24, 32));
 
         Button backButton = new Button("‹");
         backButton.getStyleClass().add("back-button");
@@ -59,6 +64,7 @@ public class BaristaOrdersScreen extends BorderPane {
         title.getStyleClass().add("barista-title");
         Label description = new Label("Ürünleri masa bazında takip et, durumlarını güncelle.");
         description.getStyleClass().add("barista-description");
+        description.setWrapText(true);
         VBox heading = new VBox(10, brand, title, description);
 
         heading.setAlignment(Pos.CENTER);
@@ -66,7 +72,7 @@ public class BaristaOrdersScreen extends BorderPane {
         HBox navigation = new HBox(backButton);
         navigation.setAlignment(Pos.CENTER_LEFT);
         header.getChildren().add(navigation);
-        StackPane.setAlignment(navigation, Pos.CENTER_LEFT);
+        StackPane.setAlignment(navigation, Pos.TOP_LEFT);
         header.setPadding(new Insets(0, 0, 24, 0));
         header.setMaxWidth(Double.MAX_VALUE);
         setTop(header);
@@ -182,14 +188,70 @@ public class BaristaOrdersScreen extends BorderPane {
         }
 
         if (visibleCount == 0) {
-            Label empty = new Label(orders.length == 0
-                    ? "Henüz sipariş yok. Garson sipariş gönderdiğinde burada görünecek."
-                    : "Bu durumda gösterilecek ürün yok.");
+            VBox empty = orders.length == 0
+                    ? EmptyState.create("Kuyruk boş", "Garson siparişi gönderdiğinde burada görünecek.")
+                    : EmptyState.create("Bu durumda sipariş yok", "Başka bir durum filtresi seçebilirsin.");
             empty.getStyleClass().add("barista-no-tickets");
             ticketGrid.getChildren().add(empty);
+            rememberOrderItems(orders);
             return;
         }
-        for (int i = 0; i < visibleCount; i++) ticketGrid.getChildren().add(createTicketCard(visibleOrders[i]));
+        for (int i = 0; i < visibleCount; i++) {
+            OrderStore.TableSnapshot order = visibleOrders[i];
+            StackPane card = createTicketCard(order);
+            if (hasUnseenItem(order)) animateNewOrder(card);
+            ticketGrid.getChildren().add(card);
+        }
+        rememberOrderItems(orders);
+    }
+
+    private boolean hasUnseenItem(OrderStore.TableSnapshot order) {
+        for (OrderStore.ItemSnapshot item : order.items()) {
+            if (!containsItemId(item.id())) return true;
+        }
+        return false;
+    }
+
+    private boolean containsItemId(long itemId) {
+        for (long seenItemId : seenItemIds) {
+            if (seenItemId == itemId) return true;
+        }
+        return false;
+    }
+
+    private void rememberOrderItems(OrderStore.TableSnapshot[] orders) {
+        int itemCount = 0;
+        for (OrderStore.TableSnapshot order : orders) itemCount += order.items().length;
+        long[] updatedIds = new long[seenItemIds.length + itemCount];
+        int count = 0;
+        for (long seenItemId : seenItemIds) updatedIds[count++] = seenItemId;
+        for (OrderStore.TableSnapshot order : orders) {
+            for (OrderStore.ItemSnapshot item : order.items()) {
+                boolean alreadyRemembered = false;
+                for (int index = 0; index < count; index++) {
+                    if (updatedIds[index] == item.id()) {
+                        alreadyRemembered = true;
+                        break;
+                    }
+                }
+                if (!alreadyRemembered) updatedIds[count++] = item.id();
+            }
+        }
+        seenItemIds = new long[count];
+        for (int index = 0; index < count; index++) seenItemIds[index] = updatedIds[index];
+    }
+
+    private void animateNewOrder(StackPane card) {
+        FadeTransition fade = new FadeTransition(javafx.util.Duration.millis(240), card);
+        fade.setFromValue(0.0);
+        fade.setToValue(1.0);
+        fade.play();
+        ScaleTransition scale = new ScaleTransition(javafx.util.Duration.millis(240), card);
+        scale.setFromX(0.96);
+        scale.setFromY(0.96);
+        scale.setToX(1.0);
+        scale.setToY(1.0);
+        scale.play();
     }
 
     private int orderPriority(OrderStore.TableSnapshot order) {
@@ -259,6 +321,7 @@ public class BaristaOrdersScreen extends BorderPane {
         pin.getStyleClass().add("ticket-pin");
         StackPane card = new StackPane(paper, pin);
         card.getStyleClass().add("ticket-card");
+        HoverAnimator.install(card, 1.015);
         StackPane.setAlignment(pin, Pos.TOP_CENTER);
         pin.setTranslateY(-9);
         return card;
@@ -275,6 +338,7 @@ public class BaristaOrdersScreen extends BorderPane {
 
         Button advance = new Button("›");
         advance.getStyleClass().addAll("ticket-item-advance", statusStyle(item.status()));
+        HoverAnimator.install(advance, 1.08);
         advance.setAccessibleText("Durumu ilerlet: " + item.productName());
         advance.setDisable(item.status() == OrderStore.Status.READY
                 || item.status() == OrderStore.Status.DELIVERED
@@ -286,6 +350,7 @@ public class BaristaOrdersScreen extends BorderPane {
 
         Button cancel = new Button("×");
         cancel.getStyleClass().add("ticket-item-cancel");
+        HoverAnimator.install(cancel, 1.08);
         cancel.setAccessibleText("Siparişi iptal et: " + item.productName());
         cancel.setDisable(item.status() == OrderStore.Status.DELIVERED
                 || item.status() == OrderStore.Status.CANCELLED);

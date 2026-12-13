@@ -56,7 +56,8 @@ public class OrderFileManager {
                         + order.getTableNumber() + "|"
                         + order.getCreatedAt() + "|"
                         + order.getStatus().name() + "|"
-                        + order.isMainPreparationComplete());
+                        + order.isMainPreparationComplete() + "|"
+                        + order.getPaymentId());
                 writer.newLine();
 
                 OrderItemNode currentItemNode = order.getItemsHead();
@@ -169,7 +170,7 @@ public class OrderFileManager {
                     return false;
                 }
                 if (parts[0].equals("ORDER")) {
-                    if (parts.length != 6) {
+                    if (parts.length != 6 && parts.length != 7) {
                         return false;
                     }
 
@@ -184,6 +185,14 @@ public class OrderFileManager {
                     boolean mainPreparationComplete = Boolean.parseBoolean(parts[5]);
 
                     order.setMainPreparationComplete(mainPreparationComplete);
+
+                    if (parts.length == 7) {
+                        int paymentId = Integer.parseInt(parts[6]);
+                        if (paymentId < 0) {
+                            return false;
+                        }
+                        order.setPaymentId(paymentId);
+                    }
 
                     if (!loadedOrderList.addOrder(order)) {
                         return false;
