@@ -5,8 +5,11 @@ import model.ProductCategory;
 import service.ProductService;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Objects;
 
 /** Frontend adapter. ProductService and its custom linked list are the source of truth. */
@@ -46,6 +49,52 @@ public final class MenuStore {
             if (Files.isRegularFile(image)) return image.toUri().toString();
         }
         return null;
+    }
+
+    /** Copies an admin-selected JPEG/PNG into the shared data image directory. */
+    public synchronized boolean saveProductImage(int productId, Path source) {
+        lastErrorMessage = "";
+        if (productId <= 0 || source == null || !Files.isRegularFile(source)) {
+            lastErrorMessage = "Ürün fotoğrafı bulunamadı.";
+            return false;
+        }
+
+        String fileName = source.getFileName().toString();
+        int extensionStart = fileName.lastIndexOf('.');
+        String extension = extensionStart < 0
+                ? ""
+                : fileName.substring(extensionStart + 1).toLowerCase(java.util.Locale.ROOT);
+        if (!extension.equals("jpg") && !extension.equals("jpeg") && !extension.equals("png")) {
+            lastErrorMessage = "Yalnızca JPG, JPEG veya PNG fotoğrafları kullanılabilir.";
+            return false;
+        }
+
+        try {
+            if (javax.imageio.ImageIO.read(source.toFile()) == null) {
+                lastErrorMessage = "Seçilen dosya geçerli bir fotoğraf değil.";
+                return false;
+            }
+
+            Files.createDirectories(imageDirectory);
+            Path target = imageDirectory.resolve(productId + "." + extension);
+            Path temporary = imageDirectory.resolve(productId + "." + extension + ".tmp");
+            Files.copy(source, temporary, StandardCopyOption.REPLACE_EXISTING);
+            try {
+                Files.move(temporary, target,
+                        StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException exception) {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+
+            for (String oldExtension : new String[]{"jpg", "jpeg", "png", "webp"}) {
+                Path oldImage = imageDirectory.resolve(productId + "." + oldExtension);
+                if (!oldImage.equals(target)) Files.deleteIfExists(oldImage);
+            }
+            return true;
+        } catch (IOException exception) {
+            lastErrorMessage = "Fotoğraf kaydedilemedi: " + exception.getMessage();
+            return false;
+        }
     }
 
     public synchronized MenuProduct[] getProducts() {

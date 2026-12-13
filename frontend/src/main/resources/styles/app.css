@@ -663,6 +663,20 @@
     -fx-font-weight: bold;
 }
 
+.admin-photo-preview {
+    -fx-background-color: #f5eee5;
+    -fx-background-radius: 10px;
+    -fx-border-color: #dfd1c0;
+    -fx-border-radius: 10px;
+}
+
+.admin-photo-placeholder {
+    -fx-text-fill: #8a7766;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-alignment: center;
+}
+
 .order-summary-panel {
     -fx-background-color: #fffdf9;
     -fx-background-radius: 14px;
