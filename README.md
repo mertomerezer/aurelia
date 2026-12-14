@@ -164,6 +164,14 @@ Servis katmanı bu yapıları kullanır: `ProductService`, `TableService`, `Orde
 - Masa boşaltma, ödeme işleminden ayrı yürütülür.
 - Gün sonu raporu seçilen günün ödeme kayıtlarından tahsilat toplamı, ödeme adedi ve ilgili sipariş adedini hesaplar; PDF olarak dışa aktarır.
 
+## Hızlı iş akışı
+
+1. **Admin** ürünleri, masaları ve kullanıcı hesaplarını hazırlar.
+2. **Garson** masayı seçer, sipariş alır ve gerekirse aynı masaya ek sipariş gönderir.
+3. **Barista** sipariş ürünlerini tek tek hazırlar ve teslim edildi olarak işaretler.
+4. **Garson**, masadaki açık ürünlerin tamamı teslim edilince ödemeyi alır; ardından masayı ayrı işlemle boşaltır.
+5. **Admin**, gün sonu raporunda seçilen tarihin ödeme özetini görüntüler ve PDF oluşturur.
+
 ### Garsondan baristaya ve ödemeye sipariş akışı
 
 ```mermaid
@@ -259,7 +267,7 @@ Uygulama verileri proje kökündeki `data/` klasöründe tutar. Açılışta dos
 
 Örnek dosya adları uygulama açıldığında/yazma işlemleri yapılınca oluşturulabilir. Masa dosyası yoksa masa listesi boş başlar; ürün dosyası yoksa menü boş başlar. Kullanıcı girişi için `data/users.txt` içinde en az bir geçerli kullanıcı kaydı bulunmalıdır. Uygulama verileri kullandıkça bu dosyaları günceller. `data/` içindeki kişisel veya deneme verilerini paylaşmadan önce kontrol edin.
 
-## Çalıştırma
+## Hızlı başlangıç ve çalıştırma
 
 ### Gereksinimler
 
@@ -293,7 +301,9 @@ mvn -f frontend/pom.xml javafx:run
 
 IntelliJ IDEA kullanıyorsanız `frontend/pom.xml` dosyasını Maven projesi olarak açın veya Maven penceresinden yeniden yükleyin. Project SDK ve Maven Runner JRE için JDK 21 seçin; ardından Maven penceresindeki `javafx:run` hedefini çalıştırın. IDE “No JDK for module” uyarısı verirse modül SDK’sını da 21 olarak ayarlayın.
 
-Giriş hesapları `data/users.txt` içindeki kullanıcı kayıtlarından yüklenir. Dosyada geçerli bir kullanıcı yoksa giriş yapılamaz; uygulamayı kullanmadan önce geçerli bir admin kaydı bulunmalıdır. Parolalar README’ye eklenmez.
+Giriş hesapları `data/users.txt` içindeki kullanıcı kayıtlarından yüklenir. Repodaki varsayılan admin hesabı için kullanıcı adı `admin`, parola `123` değeridir. Parola dosyada açık metin olarak değil, PBKDF2 özeti olarak saklanır.
+
+> **Güvenlik uyarısı:** `admin` / `123` yalnızca ilk kurulum ve demo içindir. Uygulamayı başkalarıyla paylaşmadan önce admin parolasını değiştirin; bu varsayılan parolayı gerçek veya ortak kullanılan ortamlarda bırakmayın.
 
 ## Proje yapısı
 
@@ -376,6 +386,18 @@ gitGraph LR:
 ```
 
 `dev`, özellik branch’lerinin PR ile toplandığı entegrasyon branch’idir. `main`, PR #16 ile alınan sürümde kalırken sonraki özellikler `dev` üzerinde birikmiştir. Mermaid GitGraph commit noktalarını ve branch çizgilerini git log görünümüne benzer biçimde gösterir.
+
+### Katkı ve branch kuralları
+
+1. Yeni çalışmaya başlamadan önce `dev` branch’ini güncelleyin ve ondan yeni bir branch açın.
+2. Branch adını kısa ve amacını anlatır tutun: `feature/<özellik>`, `fix/<hata>` veya `docs/<dokümantasyon>`.
+3. Her branch’te tek bir konuyu tamamlayın; commit mesajı değişikliği açıkça anlatsın.
+4. Değişikliği `dev` branch’ine hedeflenen bir pull request ile gönderin. PR açıklamasında yapılanları ve elle doğrulanan akışları yazın; arayüz değişikliklerinde ekran görüntüsü ekleyin.
+5. `target/`, kişisel deneme verileri ve makineye özel IDE dosyalarını PR’a eklemeyin. `main` yalnızca ekipçe onaylanan sürüm birleştirmeleri için kullanılır.
+
+## Lisans
+
+Bu depoda proje kodu için henüz bir `LICENSE` dosyası bulunmuyor; bu nedenle kodun yeniden kullanımı ve dağıtımı için açık bir lisans izni tanımlanmamıştır. Lisans eklenene kadar projeyi açık kaynak lisanslı kabul etmeyin. Depoda yer alan fontların lisansları ve bilinen görsel kaynakları aşağıdaki bölümde ayrıca belirtilmiştir.
 
 ## Görsel kaynakları ve lisanslar
 
