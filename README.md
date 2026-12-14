@@ -399,9 +399,14 @@ gitGraph LR:
 
     branch "feature/payment-service"
     commit id: "Ödeme ve README"
+    checkout dev
+    merge "feature/payment-service" id: "PR #25"
+
+    checkout main
+    merge dev id: "PR #26"
 ```
 
-`dev`, özellik branch’lerinin PR ile toplandığı entegrasyon branch’idir. `main`, PR #16 ile alınan sürümde kalırken sonraki özellikler `dev` üzerinde birikmiştir. Mermaid GitGraph commit noktalarını ve branch çizgilerini git log görünümüne benzer biçimde gösterir.
+`dev`, özellik branch’lerinin PR ile toplandığı entegrasyon branch’idir. Ödeme geliştirmeleri PR #25 ile `dev`'e, güncel `dev` ise PR #26 ile `main`'e birleştirilmiştir. PR #16 grafikte önceki bir `main` birleştirmesi olarak gösterilir. Mermaid GitGraph commit noktalarını ve branch çizgilerini git log görünümüne benzer biçimde gösterir.
 
 ### Katkı ve branch kuralları
 
