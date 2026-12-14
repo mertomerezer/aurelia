@@ -323,13 +323,58 @@ Giriş hesapları `data/users.txt` içindeki kullanıcı kayıtlarından yüklen
 
 ## Branch ve PR akışı
 
-Her yeni özellik için `dev` tabanlı bir `feature/<özellik>` branch’i açılır. Tamamlanan değişiklikler pull request ile `dev` branch’ine alınır. Ekip entegrasyon kontrollerini tamamladıktan sonra `dev`, son sürüm için `main` branch’ine birleştirilir.
+Git geçmişindeki branch adları ve PR birleştirmelerine göre proje akışı aşağıdaki gibidir. Her özellik branch’i kendi rengiyle gösterilmiştir. `main` üzerindeki `feature/table-order-integration` yerel branch’i aynı commit’i işaret eder; bu nedenle diyagramda aynı düğümde listelenir.
 
 ```mermaid
-flowchart LR
-    Feature["feature/*"] -->|Pull request| Dev["dev"]
-    Dev -->|Entegrasyon ve son kontrol| Main["main"]
+flowchart TB
+    subgraph Features[Özellik branch'leri]
+        TableService["feature/table-service"]
+        OrderModel["featureorder-model"]
+        UserModel["feature/user-model"]
+        OrderService["feature/order-service"]
+        ProductModel["feature/product-model"]
+        TableModel["feature/table-model"]
+        Frontend["feature/frontend"]
+        PaymentService["feature/payment-service"]
+    end
+
+    Dev["dev"]
+    Main["main · feature/table-order-integration"]
+
+    TableService -->|PR #12| Dev
+    OrderModel -->|PR #14| Dev
+    UserModel -->|PR #18| Dev
+    OrderService -->|PR #19| Dev
+    ProductModel -->|PR #20| Dev
+    TableModel -->|PR #21| Dev
+    Frontend -->|PR #22| Dev
+    Dev -->|PR #16 · o tarihteki dev sürümü| Main
+    Dev -.->|Ödeme geliştirmeleri| PaymentService
+
+    classDef main fill:#55452f,color:#fff,stroke:#35291d,stroke-width:3px;
+    classDef dev fill:#e4b84c,color:#30250f,stroke:#98752b,stroke-width:3px;
+    classDef tableService fill:#c08457,color:#fff,stroke:#80512f,stroke-width:2px;
+    classDef orderModel fill:#839b67,color:#fff,stroke:#52643e,stroke-width:2px;
+    classDef userModel fill:#829bb5,color:#fff,stroke:#536b83,stroke-width:2px;
+    classDef orderService fill:#b27996,color:#fff,stroke:#754e63,stroke-width:2px;
+    classDef productModel fill:#6b9a91,color:#fff,stroke:#426c64,stroke-width:2px;
+    classDef tableModel fill:#bd8e5f,color:#fff,stroke:#805d3c,stroke-width:2px;
+    classDef frontend fill:#8273a6,color:#fff,stroke:#584c77,stroke-width:2px;
+    classDef paymentService fill:#c57870,color:#fff,stroke:#874d47,stroke-width:2px;
+
+    class Main main;
+    class Dev dev;
+    class TableService tableService;
+    class OrderModel orderModel;
+    class UserModel userModel;
+    class OrderService orderService;
+    class ProductModel productModel;
+    class TableModel tableModel;
+    class Frontend frontend;
+    class PaymentService paymentService;
 ```
+
+`dev`, özellik branch’lerinin PR ile toplandığı entegrasyon branch’idir. `main`, geçmişteki PR #16 birleştirmesinin ucunu gösterir; branch’ler ilerledikçe `dev` daha yeni commit’ler içerebilir. `feature/payment-service`, `dev` geçmişinden ayrılan ödeme çalışmasını gösterir.
 
 ## Görsel kaynakları ve lisanslar
 
