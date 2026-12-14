@@ -321,6 +321,16 @@ Giriş hesapları `data/users.txt` içindeki kullanıcı kayıtlarından yüklen
 └── docs/screenshots/ # README uygulama ekran görüntüleri
 ```
 
+## Branch ve PR akışı
+
+Her yeni özellik için `dev` tabanlı bir `feature/<özellik>` branch’i açılır. Tamamlanan değişiklikler pull request ile `dev` branch’ine alınır. Ekip entegrasyon kontrollerini tamamladıktan sonra `dev`, son sürüm için `main` branch’ine birleştirilir.
+
+```mermaid
+flowchart LR
+    Feature["feature/*"] -->|Pull request| Dev["dev"]
+    Dev -->|Entegrasyon ve son kontrol| Main["main"]
+```
+
 ## Görsel kaynakları ve lisanslar
 
 - **Aurelia logosu:** `frontend/src/main/resources/images/` altındaki proje logosu.
