@@ -130,6 +130,21 @@ Servis katmanı bu yapıları kullanır: `ProductService`, `TableService`, `Orde
 
 <p align="center">Tarih seçerek o günün ödeme ve sipariş özetini incele, PDF raporu oluştur.</p>
 
+## Hareketli ekran önizlemeleri
+
+<table>
+  <tr>
+    <th>Garsondan baristaya sipariş akışı</th>
+    <th>Admin gün sonu raporu</th>
+  </tr>
+  <tr>
+    <td><img src="docs/gifs/order-flow-preview.gif" alt="Masa seçimi, menü ve barista fiş ekranlarından sipariş akışı önizlemesi" width="100%" /></td>
+    <td><img src="docs/gifs/daily-report-preview.gif" alt="Admin panelinden gün sonu raporu ekranına geçiş önizlemesi" width="100%" /></td>
+  </tr>
+</table>
+
+<p align="center"><em>GIF’ler README’deki uygulama ekran görüntülerinden oluşturulmuş ekran turu önizlemeleridir.</em></p>
+
 ## Özellikler
 
 ### Admin
