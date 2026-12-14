@@ -1,6 +1,7 @@
 package app.screens;
 
 import app.ui.EmptyState;
+import app.ui.EscapeBackHandler;
 import app.menu.MenuStore;
 import app.menu.MenuStore.MenuProduct;
 import app.menu.MenuStore.ProductDraft;
@@ -31,7 +32,6 @@ import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Objects;
 
-/** Admin ekranı, MenuStore adaptörü üzerinden backend ProductService verisini yönetir. */
 public class ProductManagementScreen extends BorderPane {
 
     private static final String[] CATEGORIES = {"Sıcak içecek", "Soğuk içecek", "Tatlı", "Atıştırmalıklar"};
@@ -42,6 +42,7 @@ public class ProductManagementScreen extends BorderPane {
     public ProductManagementScreen(MenuStore menuStore, Runnable onBack) {
         this.menuStore = Objects.requireNonNull(menuStore, "menuStore");
         Objects.requireNonNull(onBack, "onBack");
+        EscapeBackHandler.install(this, onBack);
         getStyleClass().add("admin-page");
         setPadding(new Insets(24, 32, 24, 32));
 

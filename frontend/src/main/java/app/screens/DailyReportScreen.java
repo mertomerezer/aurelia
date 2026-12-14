@@ -1,5 +1,6 @@
 package app.screens;
 
+import app.ui.EscapeBackHandler;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -47,6 +48,7 @@ public class DailyReportScreen extends BorderPane {
         this.reportsDirectory = Objects.requireNonNull(reportsDirectory, "reportsDirectory");
         Objects.requireNonNull(onBack, "onBack");
 
+        EscapeBackHandler.install(this, onBack);
         getStyleClass().add("admin-page");
         getStyleClass().add("daily-report-page");
         setPadding(new Insets(24, 32, 24, 32));

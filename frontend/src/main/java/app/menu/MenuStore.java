@@ -12,7 +12,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Objects;
 
-/** Frontend adapter. ProductService and its custom linked list are the source of truth. */
 public final class MenuStore {
     public record MenuProduct(int id, String name, String category, double price, boolean available) { }
     public record ProductDraft(String name, String category, double price, boolean available) { }
@@ -41,7 +40,6 @@ public final class MenuStore {
         return lastErrorMessage;
     }
 
-    /** Returns the URI for a product-ID-named image, or null if no image is installed. */
     public synchronized String getProductImageUri(int productId) {
         String[] extensions = {"jpeg", "jpg", "png", "webp"};
         for (String extension : extensions) {
@@ -51,7 +49,6 @@ public final class MenuStore {
         return null;
     }
 
-    /** Copies an admin-selected JPEG/PNG into the shared data image directory. */
     public synchronized boolean saveProductImage(int productId, Path source) {
         lastErrorMessage = "";
         if (productId <= 0 || source == null || !Files.isRegularFile(source)) {

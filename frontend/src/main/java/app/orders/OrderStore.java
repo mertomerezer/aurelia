@@ -56,8 +56,6 @@ public final class OrderStore {
 
     public synchronized boolean submitOrder(int tableNumber, ProductEntry[] products) {
         if (tableNumber < 1 || products == null || products.length == 0) return false;
-        // Validate the whole cart before changing the service, so a bad row cannot
-        // leave a partially created order behind.
         for (ProductEntry product : products) {
             if (product == null || product.productId() <= 0 || product.productName() == null
                     || product.productName().isBlank() || product.quantity() < 1
@@ -132,7 +130,6 @@ public final class OrderStore {
     }
 
     public synchronized void clearTableOrders(int tableNumber) {
-        // Keep completed orders in the backend for reporting; open-order queries omit them.
     }
 
     public synchronized boolean advanceItem(int tableNumber, long itemId) {
