@@ -6,7 +6,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
 
-/** Compact, consistent empty-state panel for cafe screens. */
 public final class EmptyState {
     private EmptyState() { }
 

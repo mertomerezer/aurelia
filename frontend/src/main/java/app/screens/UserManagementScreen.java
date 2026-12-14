@@ -1,6 +1,7 @@
 package app.screens;
 
 import app.ui.EmptyState;
+import app.ui.EscapeBackHandler;
 import model.Role;
 import model.User;
 import service.AuthService;
@@ -28,7 +29,6 @@ import java.util.Locale;
 import java.util.Objects;
 import java.io.IOException;
 
-/** Admin kullanıcı ekranı AuthService verisini yönetir. */
 public class UserManagementScreen extends BorderPane {
 
     private static final String[] ROLES = {"Admin", "Garson", "Barista"};
@@ -39,6 +39,7 @@ public class UserManagementScreen extends BorderPane {
     public UserManagementScreen(AuthService authService, Runnable onBack) {
         this.authService = Objects.requireNonNull(authService, "authService");
         Objects.requireNonNull(onBack, "onBack");
+        EscapeBackHandler.install(this, onBack);
         getStyleClass().add("admin-page");
         setPadding(new Insets(24, 32, 24, 32));
 

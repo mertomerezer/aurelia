@@ -1,6 +1,7 @@
 package app.screens;
 
 import app.ui.HoverAnimator;
+import app.ui.EscapeBackHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -16,10 +17,10 @@ import javafx.scene.layout.VBox;
 
 import java.util.function.Consumer;
 
-/** Yönetim ekranı için başlangıç paneli. */
 public class AdminDashboardScreen extends BorderPane {
 
     public AdminDashboardScreen(Runnable onBack, Consumer<String> onModuleSelected) {
+        EscapeBackHandler.install(this, onBack);
         getStyleClass().add("admin-page");
         setPadding(new Insets(24, 32, 24, 32));
 

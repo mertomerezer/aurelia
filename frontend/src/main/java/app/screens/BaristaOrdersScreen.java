@@ -2,6 +2,7 @@ package app.screens;
 
 import app.ui.HoverAnimator;
 import app.ui.EmptyState;
+import app.ui.EscapeBackHandler;
 import app.orders.OrderStore;
 import javafx.animation.FadeTransition;
 import javafx.animation.ScaleTransition;
@@ -25,7 +26,6 @@ import javafx.scene.layout.VBox;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 
-/** Baristanın uygulama içi siparişleri masa bazında takip edeceği ekran. */
 public class BaristaOrdersScreen extends BorderPane {
 
     private static final String ALL = "Tümü";
@@ -50,6 +50,7 @@ public class BaristaOrdersScreen extends BorderPane {
     public BaristaOrdersScreen(OrderStore orderStore, Runnable onBack) {
         this.orderStore = Objects.requireNonNull(orderStore, "orderStore");
         Objects.requireNonNull(onBack, "onBack");
+        EscapeBackHandler.install(this, onBack);
         getStyleClass().add("barista-page");
         setPadding(new Insets(24, 32, 24, 32));
 
@@ -176,7 +177,6 @@ public class BaristaOrdersScreen extends BorderPane {
             }
             if (matches) visibleOrders[visibleCount++] = order;
         }
-        // Small in-place insertion sort: priority first, then older ticket time.
         for (int i = 1; i < visibleCount; i++) {
             OrderStore.TableSnapshot value = visibleOrders[i];
             int j = i - 1;

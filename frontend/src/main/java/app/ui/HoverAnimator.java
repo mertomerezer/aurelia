@@ -6,7 +6,6 @@ import javafx.scene.Node;
 import javafx.scene.input.MouseEvent;
 import javafx.util.Duration;
 
-/** Adds a small scale response to hoverable cards and buttons. */
 public final class HoverAnimator {
     private HoverAnimator() { }
 

@@ -4,7 +4,6 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.shape.Circle;
 
-/** Shared Aurelia mark for the application screens. */
 public final class BrandLogo {
     private static final Image EMBLEM = loadEmblem();
 

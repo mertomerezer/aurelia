@@ -3,6 +3,7 @@ package app.screens;
 import app.orders.OrderStore;
 import app.ui.EmptyState;
 import app.ui.HoverAnimator;
+import app.ui.EscapeBackHandler;
 import javafx.animation.FadeTransition;
 import javafx.animation.ScaleTransition;
 import javafx.geometry.Insets;
@@ -59,6 +60,7 @@ public class WaiterTablesScreen extends VBox {
         this.onOrderRequested = Objects.requireNonNull(onOrderRequested, "onOrderRequested");
         Objects.requireNonNull(onBack, "onBack");
 
+        EscapeBackHandler.install(this, onBack);
         getStyleClass().add("tables-page");
         setSpacing(16);
         setPadding(new Insets(24, 32, 24, 32));

@@ -1,6 +1,7 @@
 package app.screens;
 
 import app.ui.EmptyState;
+import app.ui.EscapeBackHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
@@ -23,7 +24,6 @@ import service.TableService;
 import java.io.IOException;
 import java.util.Objects;
 
-/** Admin masa yönetimi için geçici arayüz prototipi. */
 public class TableManagementScreen extends BorderPane {
 
     private final TableService tableService;
@@ -34,6 +34,7 @@ public class TableManagementScreen extends BorderPane {
         this.tableService = Objects.requireNonNull(tableService, "tableService");
         this.tableFilePath = Objects.requireNonNull(tableFilePath, "tableFilePath");
         Objects.requireNonNull(onBack, "onBack");
+        EscapeBackHandler.install(this, onBack);
         getStyleClass().add("admin-page");
         setPadding(new Insets(24, 32, 24, 32));
 
