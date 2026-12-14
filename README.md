@@ -164,6 +164,21 @@ Servis katmanı bu yapıları kullanır: `ProductService`, `TableService`, `Orde
 - Masa boşaltma, ödeme işleminden ayrı yürütülür.
 - Gün sonu raporu seçilen günün ödeme kayıtlarından tahsilat toplamı, ödeme adedi ve ilgili sipariş adedini hesaplar; PDF olarak dışa aktarır.
 
+### Garsondan baristaya ve ödemeye sipariş akışı
+
+```mermaid
+flowchart LR
+    A[Garson masa seçer] --> B[Ürünleri sepete ekler]
+    B --> C[OrderStore siparişi gönderir]
+    C --> D[OrderService siparişi kaydeder ve kuyruğa alır]
+    D --> E[Barista ürünleri hazırlar]
+    E --> F[Ürünler teslim edildi olarak işaretlenir]
+    F --> G{Masadaki açık ürünlerin hepsi teslim edildi mi?}
+    G -- Hayır --> F
+    G -- Evet --> H[PaymentService ödemeyi kaydeder]
+    H --> I[Garson masayı ayrı işlemle boşaltır]
+```
+
 ## Teknolojiler
 
 | Alan | Teknoloji |
@@ -176,6 +191,57 @@ Servis katmanı bu yapıları kullanır: `ProductService`, `TableService`, `Orde
 | Veri yönetimi | Projeye özel bağlı listeler ve kuyruklar |
 
 Frontend, `frontend/pom.xml` içindeki Maven yapılandırmasıyla backend kaynaklarını da derlemeye dahil eder. `MainApp`, servisleri oluşturur, dosya yollarını belirler ve servisleri ilgili ekranlara aktarır. `MenuStore` ve `OrderStore`, JavaFX ekranlarının backend servislerini kullanmasını sağlar.
+
+### Ekranlardan dosyalara mimari akış
+
+```mermaid
+flowchart LR
+    subgraph UI[JavaFX ekranları]
+        Login[LoginScreen]
+        Admin[Admin ekranları]
+        Waiter[Garson ekranları]
+        Barista[BaristaOrdersScreen]
+        Report[DailyReportScreen]
+    end
+
+    subgraph Bridge[Frontend bağlantıları]
+        Main[MainApp]
+        MenuStore[MenuStore]
+        OrderStore[OrderStore]
+    end
+
+    subgraph Services[Backend servisleri]
+        Auth[AuthService]
+        Product[ProductService]
+        Table[TableService]
+        Order[OrderService]
+        Payment[PaymentService]
+        Daily[DailyReportService]
+    end
+
+    subgraph Persistence[Dosya ve çıktı işlemleri]
+        UserFile[UserFileStore]
+        ProductFile[ProductFileManager]
+        TableFile[TableFileManager]
+        OrderFile[OrderFileManager]
+        PaymentFile[PaymentFileManager]
+        PdfFile[DailyReportPdfFileManager]
+    end
+
+    Login --> Main --> Auth --> UserFile
+    Admin --> MenuStore --> Product --> ProductFile
+    Admin --> Table --> TableFile
+    Waiter --> Table
+    Waiter --> OrderStore --> Order --> OrderFile
+    Barista --> OrderStore
+    OrderStore --> Payment --> PaymentFile
+    Payment --> Order
+    Report --> Daily --> PaymentFile
+    Daily --> Order
+    Daily --> PdfFile
+```
+
+Ekranlar veriyi doğrudan dosyalara yazmaz. İşlem önce ilgili servise ve özel veri yapısına gider; dosyaya yazma işini persistence sınıfı yürütür. `MainApp` servisleri oluşturup ekranlara verir.
 
 ## Verilerin saklanması
 
@@ -198,26 +264,36 @@ Uygulama verileri proje kökündeki `data/` klasöründe tutar. Açılışta dos
 ### Gereksinimler
 
 - JDK 21
-- Maven 3.9 veya uyumlu bir sürüm
+- Maven 3.9 veya uyumlu bir sürüm (3.9+ önerilir)
 - JavaFX bağımlılıklarını Maven üzerinden indirebilmek için internet bağlantısı (ilk derlemede)
 
 ### Terminalden başlatma
 
-Komutu repository kök dizininde çalıştırın:
+1. Depoyu bilgisayarınıza alın ve proje kök dizinini terminalde açın.
+2. Java ve Maven kurulumlarını kontrol edin:
+
+```powershell
+java -version
+mvn -version
+```
+
+Java çıktısında 21 sürümünü görmelisiniz. Komutlar tanınmıyorsa JDK/Maven kurulumunu ve `PATH` ayarlarını kontrol edin.
+
+3. Uygulamayı proje kök dizininden başlatın:
 
 ```powershell
 mvn -f frontend/pom.xml clean javafx:run
 ```
 
-Maven, JavaFX bağımlılıklarını ve `frontend/pom.xml` tarafından backend kaynakları için eklenen kaynak klasörünü kullanarak uygulamayı derler ve `app.AppLauncher` sınıfından başlatır. `clean` önceki derleme çıktısını silip temiz bir derleme yapar. Daha sonraki çalıştırmalarda isterseniz `clean` olmadan şu komutu kullanabilirsiniz:
+Maven, JavaFX ve PDFBox bağımlılıklarını çözer, backend kaynaklarını frontend derlemesine ekler ve uygulamayı `app.AppLauncher` sınıfından başlatır. `clean` önceki derleme çıktısını silip temiz bir derleme yapar. Sonraki açılışlarda daha kısa komutu kullanabilirsiniz:
 
 ```powershell
 mvn -f frontend/pom.xml javafx:run
 ```
 
-IDE üzerinden açarken Maven projesi olarak `frontend/pom.xml` dosyasını yükleyin ve modül için JDK 21 seçin. Maven JavaFX eklentisinin `javafx:run` hedefini çalıştırın; `MainApp` sınıfını modül yoluna elle eklemek gerekmez.
+IntelliJ IDEA kullanıyorsanız `frontend/pom.xml` dosyasını Maven projesi olarak açın veya Maven penceresinden yeniden yükleyin. Project SDK ve Maven Runner JRE için JDK 21 seçin; ardından Maven penceresindeki `javafx:run` hedefini çalıştırın. IDE “No JDK for module” uyarısı verirse modül SDK’sını da 21 olarak ayarlayın.
 
-İlk giriş bilgileri `data/users.txt` içindeki kullanıcı kayıtlarına bağlıdır. Yeni/temiz bir çalışma kopyasında bu dosyada geçerli bir kullanıcı yoksa giriş yapılamaz; uygulama için bir admin kaydı oluşturulmalıdır.
+Giriş hesapları `data/users.txt` içindeki kullanıcı kayıtlarından yüklenir. Dosyada geçerli bir kullanıcı yoksa giriş yapılamaz; uygulamayı kullanmadan önce geçerli bir admin kaydı bulunmalıdır. Parolalar README’ye eklenmez.
 
 ## Proje yapısı
 
@@ -244,6 +320,17 @@ IDE üzerinden açarken Maven projesi olarak `frontend/pom.xml` dosyasını yük
 ├── data/             # Çalışma zamanı verileri ve ürün görselleri
 └── docs/screenshots/ # README uygulama ekran görüntüleri
 ```
+
+## Görsel kaynakları ve lisanslar
+
+- **Aurelia logosu:** `frontend/src/main/resources/images/` altındaki proje logosu.
+- **Ürün fotoğrafları:** `data/products-image/` altındaki ürün görselleri proje ekibi tarafından uygulamaya eklenmiştir. Orijinal indirme bağlantıları repoda kayıtlı değildir; görselleri yeniden dağıtmadan önce kaynak ve kullanım koşullarını doğrulayın.
+- **Uygulama ekran görüntüleri:** `docs/screenshots/` içindeki ekranlar proje ekibi tarafından uygulamadan alınmıştır.
+- **Cormorant Garamond:** Cormorant Project Authors tarafından, SIL Open Font License 1.1 ile yayımlanmıştır. Lisans metni [`CormorantGaramond-OFL.txt`](frontend/src/main/resources/fonts/CormorantGaramond-OFL.txt) dosyasındadır.
+- **Lato:** Łukasz Dziedzic / tyPoland tarafından, SIL Open Font License 1.1 ile yayımlanmıştır. Lisans metni [`Lato-OFL.txt`](frontend/src/main/resources/fonts/Lato-OFL.txt) dosyasındadır.
+- **Noto Sans:** Noto Project Authors tarafından, SIL Open Font License 1.1 ile yayımlanmıştır. Lisans metni [`NotoSans-OFL.txt`](frontend/src/main/resources/fonts/NotoSans-OFL.txt) dosyasındadır.
+
+Font lisans dosyaları font dosyalarıyla birlikte repoda tutulur.
 
 <div align="center">
   <sub>Aurelia Roastery ekibi tarafından geliştirildi ☕</sub>
