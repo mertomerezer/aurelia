@@ -323,58 +323,59 @@ Giriş hesapları `data/users.txt` içindeki kullanıcı kayıtlarından yüklen
 
 ## Branch ve PR akışı
 
-Git geçmişindeki branch adları ve PR birleştirmelerine göre proje akışı aşağıdaki gibidir. Her özellik branch’i kendi rengiyle gösterilmiştir.
+Git geçmişindeki branch adları ve PR birleştirmelerine göre commit akışı aşağıdaki gibidir. Dalların ayrılması ve birleşmesi Git logundaki çizgiler gibi gösterilmiştir.
 
 ```mermaid
-flowchart TB
-    subgraph Features[Özellik branch'leri]
-        TableService["feature/table-service"]
-        OrderModel["featureorder-model"]
-        UserModel["feature/user-model"]
-        OrderService["feature/order-service"]
-        ProductModel["feature/product-model"]
-        TableModel["feature/table-model"]
-        Frontend["feature/frontend"]
-        PaymentService["feature/payment-service"]
-    end
+gitGraph LR:
+    commit id: "Proje başlangıcı"
+    branch dev
+    checkout dev
+    commit id: "İlk entegrasyon"
 
-    Dev["dev"]
-    Main["main"]
+    branch "feature/table-service"
+    commit id: "Table Service"
+    checkout dev
+    merge "feature/table-service" id: "PR #12"
 
-    TableService -->|PR #12| Dev
-    OrderModel -->|PR #14| Dev
-    UserModel -->|PR #18| Dev
-    OrderService -->|PR #19| Dev
-    ProductModel -->|PR #20| Dev
-    TableModel -->|PR #21| Dev
-    Frontend -->|PR #22| Dev
-    Dev -->|PR #16 · o tarihteki dev sürümü| Main
-    Dev -.->|Ödeme geliştirmeleri| PaymentService
+    branch "featureorder-model"
+    commit id: "Order modeli"
+    checkout dev
+    merge "featureorder-model" id: "PR #14"
 
-    classDef main fill:#55452f,color:#fff,stroke:#35291d,stroke-width:3px;
-    classDef dev fill:#e4b84c,color:#30250f,stroke:#98752b,stroke-width:3px;
-    classDef tableService fill:#c08457,color:#fff,stroke:#80512f,stroke-width:2px;
-    classDef orderModel fill:#839b67,color:#fff,stroke:#52643e,stroke-width:2px;
-    classDef userModel fill:#829bb5,color:#fff,stroke:#536b83,stroke-width:2px;
-    classDef orderService fill:#b27996,color:#fff,stroke:#754e63,stroke-width:2px;
-    classDef productModel fill:#6b9a91,color:#fff,stroke:#426c64,stroke-width:2px;
-    classDef tableModel fill:#bd8e5f,color:#fff,stroke:#805d3c,stroke-width:2px;
-    classDef frontend fill:#8273a6,color:#fff,stroke:#584c77,stroke-width:2px;
-    classDef paymentService fill:#c57870,color:#fff,stroke:#874d47,stroke-width:2px;
+    checkout main
+    merge dev id: "PR #16"
 
-    class Main main;
-    class Dev dev;
-    class TableService tableService;
-    class OrderModel orderModel;
-    class UserModel userModel;
-    class OrderService orderService;
-    class ProductModel productModel;
-    class TableModel tableModel;
-    class Frontend frontend;
-    class PaymentService paymentService;
+    checkout dev
+    branch "feature/user-model"
+    commit id: "User modeli"
+    checkout dev
+    merge "feature/user-model" id: "PR #18"
+
+    branch "feature/order-service"
+    commit id: "Order servisi"
+    checkout dev
+    merge "feature/order-service" id: "PR #19"
+
+    branch "feature/product-model"
+    commit id: "Product modeli"
+    checkout dev
+    merge "feature/product-model" id: "PR #20"
+
+    branch "feature/table-model"
+    commit id: "Table modeli"
+    checkout dev
+    merge "feature/table-model" id: "PR #21"
+
+    branch "feature/frontend"
+    commit id: "Frontend"
+    checkout dev
+    merge "feature/frontend" id: "PR #22"
+
+    branch "feature/payment-service"
+    commit id: "Ödeme ve README"
 ```
 
-`dev`, özellik branch’lerinin PR ile toplandığı entegrasyon branch’idir. `main`, geçmişteki PR #16 birleştirmesinin ucunu gösterir; branch’ler ilerledikçe `dev` daha yeni commit’ler içerebilir. `feature/payment-service`, `dev` geçmişinden ayrılan ödeme çalışmasını gösterir.
+`dev`, özellik branch’lerinin PR ile toplandığı entegrasyon branch’idir. `main`, PR #16 ile alınan sürümde kalırken sonraki özellikler `dev` üzerinde birikmiştir. Mermaid GitGraph commit noktalarını ve branch çizgilerini git log görünümüne benzer biçimde gösterir.
 
 ## Görsel kaynakları ve lisanslar
 
