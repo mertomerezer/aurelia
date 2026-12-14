@@ -323,7 +323,7 @@ Giriş hesapları `data/users.txt` içindeki kullanıcı kayıtlarından yüklen
 
 ## Branch ve PR akışı
 
-Git geçmişindeki branch adları ve PR birleştirmelerine göre proje akışı aşağıdaki gibidir. Her özellik branch’i kendi rengiyle gösterilmiştir. `main` üzerindeki `feature/table-order-integration` yerel branch’i aynı commit’i işaret eder; bu nedenle diyagramda aynı düğümde listelenir.
+Git geçmişindeki branch adları ve PR birleştirmelerine göre proje akışı aşağıdaki gibidir. Her özellik branch’i kendi rengiyle gösterilmiştir.
 
 ```mermaid
 flowchart TB
@@ -339,7 +339,7 @@ flowchart TB
     end
 
     Dev["dev"]
-    Main["main · feature/table-order-integration"]
+    Main["main"]
 
     TableService -->|PR #12| Dev
     OrderModel -->|PR #14| Dev
