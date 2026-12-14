@@ -193,12 +193,13 @@ flowchart LR
 | --- | --- |
 | Programlama dili | Java 21 |
 | Masaüstü arayüzü | JavaFX 21 |
+| Arayüz stilleri | JavaFX CSS (`app.css`) |
 | Derleme ve bağımlılık yönetimi | Maven |
 | PDF oluşturma | Apache PDFBox |
 | Kalıcılık | UTF-8 metin dosyaları |
 | Veri yönetimi | Projeye özel bağlı listeler ve kuyruklar |
 
-Frontend, `frontend/pom.xml` içindeki Maven yapılandırmasıyla backend kaynaklarını da derlemeye dahil eder. `MainApp`, servisleri oluşturur, dosya yollarını belirler ve servisleri ilgili ekranlara aktarır. `MenuStore` ve `OrderStore`, JavaFX ekranlarının backend servislerini kullanmasını sağlar.
+Arayüz, web sayfası yerine JavaFX’in kendi CSS özellikleriyle stillendirilir. Renk paletleri, yazı tipleri, boşluklar, kartlar ve buton görünümleri [`app.css`](frontend/src/main/resources/styles/app.css) içinde tanımlıdır; `MainApp` bu stylesheet’i JavaFX sahnesine yükler. Frontend, `frontend/pom.xml` içindeki Maven yapılandırmasıyla backend kaynaklarını da derlemeye dahil eder. `MainApp`, servisleri oluşturur, dosya yollarını belirler ve servisleri ilgili ekranlara aktarır. `MenuStore` ve `OrderStore`, JavaFX ekranlarının backend servislerini kullanmasını sağlar.
 
 ### Ekranlardan dosyalara mimari akış
 
