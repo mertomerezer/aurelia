@@ -302,7 +302,7 @@ mvn -f frontend/pom.xml javafx:run
 
 IntelliJ IDEA kullanıyorsanız `frontend/pom.xml` dosyasını Maven projesi olarak açın veya Maven penceresinden yeniden yükleyin. Project SDK ve Maven Runner JRE için JDK 21 seçin; ardından Maven penceresindeki `javafx:run` hedefini çalıştırın. IDE “No JDK for module” uyarısı verirse modül SDK’sını da 21 olarak ayarlayın.
 
-Giriş hesapları `data/users.txt` içindeki kullanıcı kayıtlarından yüklenir. Repodaki varsayılan Admin hesabı için kullanıcı adı `Admin`, parola `123` değeridir. Parola dosyada açık metin olarak değil, PBKDF2 özeti olarak saklanır.
+Giriş hesapları `data/users.txt` içindeki kullanıcı kayıtlarından yüklenir. Repodaki varsayılan Admin hesabı için kullanıcı adı `Admin`, parola `123` değeridir. Parola dosyada açık metin olarak değil, PBKDF2 yöntemiyle hashlenmiş biçimde saklanır.
 
 > **Güvenlik uyarısı:** `Admin` / `123` yalnızca ilk kurulum ve demo içindir. Uygulamayı başkalarıyla paylaşmadan önce admin parolasını değiştirin; bu varsayılan parolayı gerçek veya ortak kullanılan ortamlarda bırakmayın.
 
