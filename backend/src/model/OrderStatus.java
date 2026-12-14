@@ -1,9 +1,10 @@
 package model;
 
 public enum OrderStatus {
-    ALINDI,
-    HAZIRLANIYOR,
-    HAZIR,
-    TESLIM_EDILDI,
-    IPTAL
+    RECEIVED,
+    QUEUED,
+    PREPARING,
+    READY,
+    DELIVERED,
+    CANCELLED
 }

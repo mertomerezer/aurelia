@@ -30,7 +30,8 @@ public final class PermissionPolicy{
                         || operation == Operation.PRODUCT_DELETE
                         || operation == Operation.TABLE_VIEW
                         || operation == Operation.TABLE_MANAGEMENT
-                        || operation == Operation.ORDER_VIEW_ALL;
+                        || operation == Operation.ORDER_VIEW_ALL
+                        || operation == Operation.TABLE_STATUS_CHANGE;
 
             case WAITER:
                 return operation == Operation.MENU_VIEW
@@ -38,7 +39,8 @@ public final class PermissionPolicy{
                         || operation == Operation.ORDER_CREATE
                         || operation == Operation.ORDER_UPDATE
                         || operation == Operation.ORDER_CANCEL
-                        || operation == Operation.VIEW_OWN;
+                        || operation == Operation.VIEW_OWN
+                        || operation == Operation.TABLE_STATUS_CHANGE;
 
             case KITCHEN_BARISTA:
                 return operation == Operation.ORDER_VIEW_PREPARATION_QUEUE

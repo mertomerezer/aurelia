@@ -80,6 +80,11 @@ public class OrderQueue {
 
         return true;
     }
+
+    public void clear() {
+        front = null;
+        rear = null;
+    }
 }
 
 

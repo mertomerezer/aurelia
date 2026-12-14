@@ -11,6 +11,7 @@ public enum Operation {
 
     TABLE_VIEW,
     TABLE_MANAGEMENT,
+    TABLE_STATUS_CHANGE,
 
     ORDER_CREATE,
     ORDER_UPDATE,
