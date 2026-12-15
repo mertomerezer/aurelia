@@ -76,7 +76,13 @@ public class ProductFileManager {
 
 
 
-                    if (id <= 0 || name.trim().isEmpty() || price <= 0 || Double.isNaN(price) || Double.isInfinite(price)) {
+                    if (id <= 0
+                            || name.trim().isEmpty()
+                            || !name.matches("[\\p{L}]+(?: [\\p{L}]+)*")
+                            || price <= 0
+                            || price > 10000
+                            || Double.isNaN(price)
+                            || Double.isInfinite(price)) {
 
                         System.out.println("Bozuk satır atlandı (satır " + lineNumber + "): id, ad veya fiyat geçersiz.");
                         continue;

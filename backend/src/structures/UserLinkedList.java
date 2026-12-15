@@ -75,7 +75,7 @@ public class UserLinkedList {
 
             if (user != null
                     && user.getUsername() != null
-                    && user.getUsername().trim().equalsIgnoreCase(searchName)) {
+                    && user.getUsername().trim().equals(searchName)) {
                 return user;
             }
 

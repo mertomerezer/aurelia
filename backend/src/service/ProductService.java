@@ -172,6 +172,11 @@ public class ProductService {
             throw new IllegalArgumentException("Ürün adı boş olamaz.");
         }
 
+        if (!name.matches("[\\p{L}]+(?: [\\p{L}]+)*")) {
+            throw new IllegalArgumentException(
+                    "Ürün adı yalnızca harflerden oluşmalı; kelimeler arasında tek boşluk kullanılmalı.");
+        }
+
 
         if (name.contains(",")) {
             throw new IllegalArgumentException("Ürün adında virgül olamaz.");
@@ -193,6 +198,10 @@ public class ProductService {
 
         if (Double.isNaN(price) || Double.isInfinite(price)) {
             throw new IllegalArgumentException("Ürün fiyatı geçerli bir sayı olmalı.");
+        }
+
+        if (price > 10000) {
+            throw new IllegalArgumentException("Ürün fiyatı 10.000 TL'den fazla olamaz.");
         }
     }
 

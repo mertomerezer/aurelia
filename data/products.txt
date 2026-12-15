@@ -31,3 +31,4 @@
 46,Patates Kızartması,ATISTIRMALIKLAR,150.0,true
 47,Tiramisu,TATLILAR,320.0,true
 49,Waffle,TATLILAR,400.0,true
+50,Su,SOGUK_ICECEK,15.0,true
